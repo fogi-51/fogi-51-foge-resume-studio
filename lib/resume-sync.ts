@@ -7,6 +7,7 @@ export type ResumeSyncDraft = {
   data?: Record<string, unknown>;
   sectionOrder?: string[];
   hiddenSections?: string[];
+  ownerId?: string | null;
 };
 
 export type ResumeUpsertRow = {
@@ -40,4 +41,9 @@ export function toResumeUpsertRows(drafts: ResumeSyncDraft[], userId: string): R
 export function mergeCloudAndLocalResumes<T extends { id: string }>(cloud: T[], local: T[]): T[] {
   const cloudIds = new Set(cloud.map((resume) => resume.id));
   return [...cloud, ...local.filter((resume) => !cloudIds.has(resume.id))];
+}
+
+/** Keep browser drafts isolated by account. Untagged legacy drafts remain guest-only. */
+export function getVisibleLocalResumes<T extends { ownerId?: string | null }>(drafts: T[], userId: string | null): T[] {
+  return drafts.filter((draft) => userId ? draft.ownerId === userId : draft.ownerId == null);
 }
