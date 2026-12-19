@@ -21,7 +21,9 @@ function normalizeKeyword(value: string): string {
   }
   if (word.length > 5 && word.endsWith("ed")) {
     word = word.slice(0, -2);
-    if (/(.)\1$/.test(word)) word = word.slice(0, -1);
+    if (/(.)\\1$/.test(word)) word = word.slice(0, -1);
+    // Restore the silent "e" in common verbs such as manage/managed.
+    if (word.endsWith("ag")) word += "e";
     return word;
   }
   if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
