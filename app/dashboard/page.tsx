@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
+import { createClient } from "@/lib/supabase/client";
 
-type Resume = { id: string; name: string; role: string; updated: string; template: string; data?: Record<string,string> };
+type Resume = { id: string; name: string; role: string; updated: string; template: string; data?: Record<string, unknown>; sectionOrder?: string[]; hiddenSections?: string[] };
 const STORAGE_KEY = "foge-resumes";
 function readResumes(): Resume[] {
   try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(parsed) ? parsed : []; }
@@ -14,7 +15,41 @@ function readResumes(): Resume[] {
 export default function Dashboard() {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [search, setSearch] = useState("");
-  useEffect(() => { setResumes(readResumes()); }, []);
+  const [accountEmail, setAccountEmail] = useState("");
+  const [storageState, setStorageState] = useState("Loading workspace…");
+  useEffect(() => {
+    let active = true;
+    const loadWorkspace = async () => {
+      const local = readResumes();
+      if (active) setResumes(local);
+      try {
+        const supabase = createClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (!user) { if (active) setStorageState("Device drafts"); return; }
+        const { data, error } = await supabase.from("resumes")
+          .select("id,name,target_role,template,data,section_order,hidden_sections,updated_at")
+          .eq("user_id", user.id).order("updated_at", { ascending: false });
+        if (error) throw error;
+        const cloud: Resume[] = (data || []).map(item => ({
+          id: item.id, name: item.name, role: item.target_role || "Add your target role",
+          updated: new Date(item.updated_at).toLocaleString(), template: item.template || "atlas",
+          data: item.data as Record<string, unknown>, sectionOrder: item.section_order as string[],
+          hiddenSections: item.hidden_sections as string[],
+        }));
+        const cloudIds = new Set(cloud.map(item => item.id));
+        if (active) {
+          setAccountEmail(user.email || "");
+          setResumes([...cloud, ...local.filter(item => !cloudIds.has(item.id))]);
+          setStorageState("Cloud sync enabled");
+        }
+      } catch {
+        if (active) setStorageState("Device drafts");
+      }
+    };
+    void loadWorkspace();
+    return () => { active = false; };
+  }, []);
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return term ? resumes.filter(item => (item.name + " " + item.role + " " + item.template).toLowerCase().includes(term)) : resumes;
@@ -32,13 +67,16 @@ export default function Dashboard() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setResumes(next);
   };
-  const deleteResume = (id: string) => {
+  const deleteResume = async (id: string) => {
     const item = resumes.find(resume => resume.id === id);
     if (!item || !window.confirm("Delete " + item.name + "? This cannot be undone.")) return;
     const next = resumes.filter(resume => resume.id !== id);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setResumes(next);
+    try { const supabase = createClient(); const { data: { user } } = await supabase.auth.getUser(); if (user) await supabase.from("resumes").delete().eq("id", id).eq("user_id", user.id); } catch { /* Local removal remains available if cloud is offline. */ }
   };
+
+  const signOut = async () => { try { const supabase = createClient(); await supabase.auth.signOut(); } finally { window.location.assign("/"); } };
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -52,7 +90,7 @@ export default function Dashboard() {
       <div className="sidebar-bottom"><div className="help-card"><b>Make your next move count.</b><p>Your career workspace is just getting started.</p><Link href="/templates">Browse templates ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div><i>•••</i></div></div>
     </aside>
     <main className="dashboard-main">
-      <header className="dash-top"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="status-pill"><i/> Saved on this device</span><span className="user-avatar">F</span></div></header>
+      <header className="dash-top"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="status-pill"><i/> {storageState}</span>{accountEmail && <span className="account-email">{accountEmail}</span>}<button className="signout-button" onClick={signOut}>Sign out</button><span className="user-avatar">F</span></div></header>
       <section className="dash-content">
         <div className="welcome-row"><div><div className="eyebrow">YOUR CAREER WORKSPACE</div><h1>Good things start with a plan.</h1><p>Build your story, keep your progress in one place, and move forward with purpose.</p></div><button className="button button-primary" onClick={createResume}>＋ Create resume</button></div>
         <div className="stats-grid"><article className="stat-card"><span>RESUMES CREATED</span><b>{resumes.length.toString().padStart(2,"0")}</b><small>Your career documents</small></article><article className="stat-card"><span>TEMPLATES AVAILABLE</span><b>06</b><small>Distinct visual styles</small></article><article className="stat-card"><span>CAREER WORKSPACE</span><b>01</b><small>One place to get organised</small></article></div>
