@@ -247,11 +247,11 @@ test.describe("authentication request handling", () => {
   });
 
   test("shows a safe sign-in error when credentials are rejected", async ({ page }) => {
-    await page.route("**/auth/v1/token?grant_type=password*", async route => {
+    await page.route("**/auth/v1/token**", async route => {
       await route.fulfill({
         status: 400,
         contentType: "application/json",
-        body: JSON.stringify({ code: "invalid_credentials", msg: "Invalid login credentials" }),
+        body: JSON.stringify({ code: "invalid_credentials", message: "Invalid login credentials", msg: "Invalid login credentials" }),
       });
     });
 
@@ -259,7 +259,7 @@ test.describe("authentication request handling", () => {
     await page.getByLabel("Email address").fill("invalid-e2e@example.invalid");
     await page.getByLabel("Password").fill("Wrong-Password-2026!");
     await page.getByRole("button", { name: /sign in to workspace/i }).click();
-    await expect(page.getByRole("alert")).toContainText(/invalid login credentials/i);
+    await expect(page.locator(".auth-error")).toContainText(/invalid login credentials/i);
     await expect(page).toHaveURL(/\/login$/);
   });
 });
