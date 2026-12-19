@@ -20,6 +20,9 @@ jobs:
   validate:
     name: Typecheck and production build
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://foge-e2e.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_e2e_placeholder
     steps:
       - name: Checkout
         uses: actions/checkout@v4
