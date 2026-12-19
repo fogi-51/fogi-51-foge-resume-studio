@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const protectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder") || pathname.startsWith("/jobs") || pathname.startsWith("/interview");
+  const protectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career");
   const loginPath = pathname === "/login";
   if (!protectedPath && !loginPath) return NextResponse.next({ request });
 
