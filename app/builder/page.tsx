@@ -57,7 +57,7 @@ function BuilderContent() {
         });
         setSectionOrder(Array.isArray(existing.sectionOrder) ? [...SECTION_ORDER.filter(key => existing.sectionOrder!.includes(key)), ...SECTION_ORDER.filter(key => !existing.sectionOrder!.includes(key))] : SECTION_ORDER);
         setHiddenSections(Array.isArray(existing.hiddenSections) ? existing.hiddenSections.filter(key => SECTION_ORDER.includes(key)) : []);
-      } else setForm(blank);
+      } else { setForm(blank); setSectionOrder(SECTION_ORDER); setHiddenSections([]); }
     } else {
       setForm(blank);
       setSectionOrder(SECTION_ORDER);
@@ -160,7 +160,10 @@ function BuilderContent() {
         <label>Skills<textarea rows={4} value={form.skills} onChange={e => update("skills", e.target.value)} placeholder="Add skills separated by commas."/></label>
         <div className="editor-section-title">03 <b>DESIGN</b></div>
         <label>Resume template<select value={template} onChange={e => setTemplate(e.target.value)}>{templates.map(item => <option value={item.id} key={item.id}>{item.name} · {item.category}</option>)}</select></label>
-        <div className="editor-section-title">04 <b>SECTION LAYOUT</b></div>\n        <p className="layout-help">Choose what appears on your resume and arrange the sections in your preferred order.</p>\n        <div className="section-layout-list">{sectionOrder.map((key, index) => <div className="section-layout-row" key={key}><span className="section-layout-name">{SECTION_LABELS[key]}</span><div className="section-layout-actions"><button type="button" onClick={() => moveSection(key, -1)} disabled={index === 0} aria-label={"Move " + SECTION_LABELS[key] + " up"}>↑</button><button type="button" onClick={() => moveSection(key, 1)} disabled={index === sectionOrder.length - 1} aria-label={"Move " + SECTION_LABELS[key] + " down"}>↓</button><button type="button" className={hiddenSections.includes(key) ? "is-hidden" : ""} onClick={() => toggleSection(key)}>{hiddenSections.includes(key) ? "Show" : "Hide"}</button></div></div>)}</div>\n        <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Export / Print resume ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
+        <div className="editor-section-title">04 <b>SECTION LAYOUT</b></div>
+        <p className="layout-help">Choose what appears on your resume and arrange the sections in your preferred order.</p>
+        <div className="section-layout-list">{sectionOrder.map((key, index) => <div className="section-layout-row" key={key}><span className="section-layout-name">{SECTION_LABELS[key]}</span><div className="section-layout-actions"><button type="button" onClick={() => moveSection(key, -1)} disabled={index === 0} aria-label={"Move " + SECTION_LABELS[key] + " up"}>↑</button><button type="button" onClick={() => moveSection(key, 1)} disabled={index === sectionOrder.length - 1} aria-label={"Move " + SECTION_LABELS[key] + " down"}>↓</button><button type="button" className={hiddenSections.includes(key) ? "is-hidden" : ""} onClick={() => toggleSection(key)}>{hiddenSections.includes(key) ? "Show" : "Hide"}</button></div></div>)}</div>
+        <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Export / Print resume ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
         <p className="local-note">Drafts currently stay in this browser only. Sign-in and secure cloud backup are planned for a later phase.</p>
       </aside>
       <main className="preview-panel">
