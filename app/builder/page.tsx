@@ -116,9 +116,10 @@ function BuilderContent() {
   };
   const sections = [
     { key: "summary" as const, title: "PROFILE", value: form.summary },
-    { key: "experience" as const, title: "EXPERIENCE", value: form.experienceEntries.filter(Boolean).join("\\n\\n") || form.experience },
-    { key: "education" as const, title: "EDUCATION", value: form.educationEntries.filter(Boolean).join("\\n\\n") || form.education },
+    { key: "experience" as const, title: "EXPERIENCE", value: form.experienceEntries.filter(Boolean).join("\n\n") || form.experience },
+    { key: "education" as const, title: "EDUCATION", value: form.educationEntries.filter(Boolean).join("\n\n") || form.education }
     { key: "skills" as const, title: "SKILLS", value: form.skills }
+  ].sort((a, b) => sectionOrder.indexOf(a.key) - sectionOrder.indexOf(b.key));
   ];
 
   return <div className="builder-shell">
@@ -148,13 +149,13 @@ function BuilderContent() {
         <div className="repeatable-heading"><b>Work experience</b><span>{form.experienceEntries.length} {form.experienceEntries.length === 1 ? "entry" : "entries"}</span></div>
         {form.experienceEntries.map((entry, index) => <div className="repeatable-card" key={index}>
           <div className="repeatable-card-top"><b>Position {index + 1}</b>{form.experienceEntries.length > 1 && <button type="button" onClick={() => removeEntry("experienceEntries", index)}>Remove</button>}</div>
-          <textarea rows={5} value={entry} onChange={e => updateEntry("experienceEntries", index, e.target.value)} placeholder={"Job title · Company\\n2022 — Present\\nDescribe your impact and measurable results."}/>
+          <textarea rows={5} value={entry} onChange={e => updateEntry("experienceEntries", index, e.target.value)} placeholder={"Job title · Company\n2022 — Present\nDescribe your impact and measurable results."}/>
         </div>)}
         <button type="button" className="add-entry-button" onClick={() => addEntry("experienceEntries")}>＋ Add another position</button>
         <div className="repeatable-heading"><b>Education</b><span>{form.educationEntries.length} {form.educationEntries.length === 1 ? "entry" : "entries"}</span></div>
         {form.educationEntries.map((entry, index) => <div className="repeatable-card" key={index}>
           <div className="repeatable-card-top"><b>Education {index + 1}</b>{form.educationEntries.length > 1 && <button type="button" onClick={() => removeEntry("educationEntries", index)}>Remove</button>}</div>
-          <textarea rows={4} value={entry} onChange={e => updateEntry("educationEntries", index, e.target.value)} placeholder={"Degree · Institution\\nGraduation year\\nRelevant details (optional)."}/>
+          <textarea rows={4} value={entry} onChange={e => updateEntry("educationEntries", index, e.target.value)} placeholder={"Degree · Institution\nGraduation year\nRelevant details (optional)."}/>
         </div>)}
         <button type="button" className="add-entry-button" onClick={() => addEntry("educationEntries")}>＋ Add education</button>
         <label>Skills<textarea rows={4} value={form.skills} onChange={e => update("skills", e.target.value)} placeholder="Add skills separated by commas."/></label>
