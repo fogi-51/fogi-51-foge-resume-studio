@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const MAX_TEXT_LENGTH = 60_000;
 
 export async function POST(request: Request) {
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The selected file is empty." }, { status: 400 });
   }
   if (file.size > MAX_FILE_SIZE) {
-    return NextResponse.json({ error: "Resume files must be 10 MB or smaller." }, { status: 413 });
+    return NextResponse.json({ error: "Resume files must be 4 MB or smaller." }, { status: 413 });
   }
 
   const extension = file.name.toLowerCase().split(".").pop();
