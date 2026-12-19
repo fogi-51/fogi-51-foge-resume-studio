@@ -17,7 +17,7 @@ export default function CareerPage() {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [notificationPrefs,setNotificationPrefs]=useState<NotificationPreferences>({email_enabled:false,push_enabled:false,timezone:"UTC"});
-  const [notificationBusy,setNotificationBusy]=useState(false);
+  const [notificationBusy,setNotificationBusy]=useState(false);\n  const [pushBusy,setPushBusy]=useState(false);
   const [notificationMessage,setNotificationMessage]=useState("");
 
   const load=useCallback(async()=>{
@@ -48,6 +48,54 @@ export default function CareerPage() {
     }).catch(()=>{ if(active) setNotificationMessage("Sign in to configure notification delivery."); });
     return()=>{active=false;};
   },[]);
+
+  const togglePushNotifications=async()=>{
+    setPushBusy(true);setNotificationMessage("");
+    try{
+      if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){
+        throw new Error("This browser does not support web push notifications.");
+      }
+      const registration=await navigator.serviceWorker.register("/sw.js");
+      const existing=await registration.pushManager.getSubscription();
+      if(existing){
+        const response=await fetch("/api/notifications/push",{
+          method:"DELETE",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({endpoint:existing.endpoint}),
+        });
+        if(!response.ok) throw new Error("Could not remove this device.");
+        await existing.unsubscribe();
+        const saved=await fetch("/api/notifications/preferences",{
+          method:"PATCH",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({...notificationPrefs,push_enabled:false}),
+        });
+        if(!saved.ok) throw new Error("Could not update notification preferences.");
+        setNotificationPrefs(current=>({...current,push_enabled:false}));
+        setNotificationMessage("Push notifications disabled on this device.");
+        return;
+      }
+      const vapidKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if(!vapidKey) throw new Error("Push delivery is not configured for this deployment yet.");
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted") throw new Error("Allow notifications in your browser to enable this device.");
+      const padding="=".repeat((4-vapidKey.length%4)%4);
+      const raw=window.atob((vapidKey+padding).replace(/-/g,"+").replace(/_/g,"/"));
+      const applicationServerKey=Uint8Array.from(raw,character=>character.charCodeAt(0)).buffer;
+      const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+      const response=await fetch("/api/notifications/push",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(subscription),
+      });
+      if(!response.ok) throw new Error("Could not register this device for push notifications.");
+      const saved=await fetch("/api/notifications/preferences",{
+        method:"PATCH",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...notificationPrefs,push_enabled:true}),
+      });
+      if(!saved.ok) throw new Error("Device registered, but preference could not be saved.");
+      setNotificationPrefs(current=>({...current,push_enabled:true}));
+      setNotificationMessage("This device is registered. Push delivery will start after the server-side VAPID sender is configured.");
+    }catch(err){setNotificationMessage(err instanceof Error?err.message:"Could not update push settings.");}
+    finally{setPushBusy(false);}
+  };
 
   const saveNotificationPreferences=async()=>{
     setNotificationBusy(true);setNotificationMessage("");
@@ -166,9 +214,10 @@ export default function CareerPage() {
               {["UTC","Asia/Kolkata","Asia/Dhaka","Asia/Singapore","Europe/London","Europe/Berlin","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","Australia/Sydney"].map(zone=><option key={zone} value={zone}>{zone}</option>)}
             </select></label>
             <button type="button" className="button button-primary jobs-save" disabled={notificationBusy} onClick={()=>void saveNotificationPreferences()}>{notificationBusy?"Saving…":"Save notification settings"}</button>
+            <button type="button" className="button button-outline jobs-save" disabled={pushBusy} onClick={()=>void togglePushNotifications()}>{pushBusy?"Updating device…":notificationPrefs.push_enabled?"Disable push on this device":"Enable push on this device"}</button>
             {notificationMessage&&<p className="reminder-empty" role="status">{notificationMessage}</p>}
           </div>
-          <p className="reminder-disclaimer">Push delivery is not active yet. Email delivery requires the mail provider and scheduled job configuration.</p>
+          <p className="reminder-disclaimer">Push device registration is available. Server-side VAPID delivery still needs configuration. Email delivery requires the mail provider and scheduled job configuration.</p>
         </section>
       </section>
     </main>
