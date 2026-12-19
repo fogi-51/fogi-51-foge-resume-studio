@@ -134,6 +134,10 @@ export default function InterviewPage() {
       <div className="side-label side-gap">CAREER TOOLS</div>
       <Link className="side-link" href="/jobs"><span>⌕</span> Job tracker</Link>
       <Link className="side-link active" href="/interview"><span>✳</span> Interview prep</Link>
+      <Link className="side-link" href="/career"><span>◎</span> Career goals</Link>
+      <Link className="side-link" href="/cover-letters"><span>▤</span> Cover letters</Link>
+      <Link className="side-link" href="/ats"><span>⌁</span> ATS analyzer</Link>
+      <Link className="side-link" href="/ai-writer"><span>✧</span> AI writer</Link>
       <div className="sidebar-bottom"><div className="help-card"><b>Prepare with intention.</b><p>Capture your stories and practise clear answers.</p><Link href="/jobs">Review your pipeline ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div></div></div>
     </aside>
     <main className="dashboard-main">
