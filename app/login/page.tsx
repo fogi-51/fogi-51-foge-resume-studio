@@ -13,7 +13,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(params.get("error") === "auth_callback_failed" ? "That sign-in or password-reset link could not be verified. Request a fresh email link and try again." : "");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
