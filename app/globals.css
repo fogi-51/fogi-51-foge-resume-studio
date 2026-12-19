@@ -58,3 +58,23 @@
   .resume-live{box-shadow:none!important;width:210mm!important;min-height:297mm!important;margin:0!important;padding:18mm 19mm!important;break-after:avoid}
   .resume-footer-mark{position:relative}
 }
+
+/* Resume library management */
+.resume-search{height:42px;background:#fff;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 13px;margin:-3px 0 12px;color:#8a9690}
+.resume-search input{border:0;outline:0;flex:1;min-width:0;font-size:10px;color:var(--ink);background:transparent}
+.resume-search input::placeholder{color:#a3aea7}
+.resume-search .search-count{font-size:8px;white-space:nowrap}
+.resume-row{padding:0 12px 0 15px;gap:8px}
+.resume-row-main{min-width:0;flex:1;display:flex;align-items:center;gap:16px;padding:12px 0}
+.resume-open{margin-left:0;color:var(--teal)}
+.resume-row-actions{display:flex;gap:4px;align-items:center}
+.resume-row-actions button{width:27px;height:27px;border:1px solid transparent;border-radius:5px;background:transparent;color:#8b9890;font-size:15px}
+.resume-row-actions button:hover{background:#f0f5f1;border-color:#e4ebe5;color:var(--teal)}
+.resume-row-actions button:last-child:hover{color:#a83d3d;background:#fbefef}
+.compact-empty{min-height:135px}
+@media(max-width:700px){
+ .resume-row{padding:0 8px;gap:4px}
+ .resume-row-main{gap:8px}
+ .resume-row-actions button{width:25px;height:25px}
+ .resume-search{margin-top:0}
+}
