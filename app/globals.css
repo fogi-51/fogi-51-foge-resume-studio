@@ -331,3 +331,8 @@
 .ats-suggestions>p{border-top:1px solid #edf1ed;padding-top:10px;margin:12px 0 0;color:#9aa69e;font-size:8px;line-height:1.6}
 @media(max-width:900px){.ats-input-grid,.ats-keywords-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.ats-content .welcome-row{align-items:flex-start}.ats-input-grid .jobs-form-card{padding:15px}.ats-textarea{min-height:300px}.ats-score-card{padding:16px}.ats-breakdown{grid-template-columns:1fr}}
+
+
+.auth-forgot,.auth-back-link{justify-self:end;border:0;background:none;color:#26796c;font-size:9px;padding:0;text-align:right}
+.auth-back-link{justify-self:start;margin:-8px 0 18px}
+.auth-forgot:hover,.auth-back-link:hover{text-decoration:underline}
