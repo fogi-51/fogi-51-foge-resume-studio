@@ -11,9 +11,10 @@ export function extractAIOutput(payload: unknown): string {
   if (typeof content === "string") return content.trim();
   if (!Array.isArray(content)) return "";
   return content
-    .map((part) => part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string"
-      ? (part as { text: string }).text
-      : "")
+    .flatMap((part) => part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string"
+      ? [(part as { text: string }).text.trim()]
+      : [])
+    .filter(Boolean)
     .join("\n")
     .trim();
 }
