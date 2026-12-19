@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/client";
-import { mergeCloudAndLocalResumes, toResumeUpsertRows } from "@/lib/resume-sync";
+import { getVisibleLocalResumes, mergeCloudAndLocalResumes, toResumeUpsertRows } from "@/lib/resume-sync";
 
-type Resume = { id: string; name: string; role: string; updated: string; template: string; data?: Record<string, unknown>; sectionOrder?: string[]; hiddenSections?: string[] };
+type Resume = { id: string; name: string; role: string; updated: string; template: string; data?: Record<string, unknown>; sectionOrder?: string[]; hiddenSections?: string[]; ownerId?: string | null };
 const STORAGE_KEY = "foge-resumes";
 function readResumes(): Resume[] {
   try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(parsed) ? parsed : []; }
@@ -17,18 +17,27 @@ export default function Dashboard() {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [search, setSearch] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
+  const [accountId, setAccountId] = useState<string | null>(null);
   const [storageState, setStorageState] = useState("Loading workspace…");
   const [workspaceError, setWorkspaceError] = useState("");
   useEffect(() => {
     let active = true;
     const loadWorkspace = async () => {
       const local = readResumes();
-      if (active) setResumes(local);
+      let resolvedUserId: string | null = null;
       try {
         const supabase = createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError) throw authError;
-        if (!user) { if (active) setStorageState("Device drafts"); return; }
+        resolvedUserId = user?.id || null;
+        if (!user) {
+          if (active) {
+            setAccountId(null);
+            setResumes(getVisibleLocalResumes(local, null));
+            setStorageState("Device drafts");
+          }
+          return;
+        }
         const { data, error } = await supabase.from("resumes")
           .select("id,name,target_role,template,data,section_order,hidden_sections,updated_at")
           .eq("user_id", user.id).order("updated_at", { ascending: false });
@@ -37,10 +46,11 @@ export default function Dashboard() {
           id: item.id, name: item.name, role: item.target_role || "Add your target role",
           updated: new Date(item.updated_at).toLocaleString(), template: item.template || "atlas",
           data: item.data as Record<string, unknown>, sectionOrder: item.section_order as string[],
-          hiddenSections: item.hidden_sections as string[],
+          hiddenSections: item.hidden_sections as string[], ownerId: user.id,
         }));
+        const ownLocal = getVisibleLocalResumes(local, user.id);
         const cloudIds = new Set(cloud.map(item => item.id));
-        const deviceOnly = local.filter(item => !cloudIds.has(item.id));
+        const deviceOnly = ownLocal.filter(item => !cloudIds.has(item.id));
         let migrationFailed = false;
         if (deviceOnly.length) {
           const { error: syncError } = await supabase.from("resumes")
@@ -49,11 +59,15 @@ export default function Dashboard() {
         }
         if (active) {
           setAccountEmail(user.email || "");
-          setResumes(mergeCloudAndLocalResumes(cloud, deviceOnly));
+          setAccountId(user.id);
+          setResumes(mergeCloudAndLocalResumes(cloud, ownLocal));
           setStorageState(migrationFailed ? "Cloud sync needs attention" : "Cloud sync enabled");
         }
       } catch {
-        if (active) setStorageState("Device drafts");
+        if (active) {
+          setResumes(getVisibleLocalResumes(local, resolvedUserId));
+          setStorageState("Device drafts");
+        }
       }
     };
     void loadWorkspace();
@@ -64,14 +78,14 @@ export default function Dashboard() {
     return term ? resumes.filter(item => (item.name + " " + item.role + " " + item.template).toLowerCase().includes(term)) : resumes;
   }, [resumes, search]);
   const createResume = () => {
-    const item: Resume = { id: crypto.randomUUID(), name: "Untitled resume", role: "Add your target role", updated: "Just now", template: "atlas" };
+    const item: Resume = { id: crypto.randomUUID(), name: "Untitled resume", role: "Add your target role", updated: "Just now", template: "atlas", ownerId: accountId };
     const next = [item, ...resumes];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setResumes(next);
     window.location.href = "/builder?id=" + item.id;
   };
   const duplicateResume = async (item: Resume) => {
-    const copy = { ...item, id: crypto.randomUUID(), name: item.name + " (Copy)", updated: "Just now" };
+    const copy = { ...item, id: crypto.randomUUID(), name: item.name + " (Copy)", updated: "Just now", ownerId: accountId };
     const next = [copy, ...resumes];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setResumes(next);
