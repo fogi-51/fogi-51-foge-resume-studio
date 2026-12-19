@@ -156,7 +156,7 @@ test.describe("resume builder workflow", () => {
   });
 });
 
-test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }) => {
+test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }, testInfo) => {\n  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
   const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column"];
   await page.goto("/builder?template=atlas");
   await page.getByLabel("Full name").fill("Template Quality Check");
@@ -194,7 +194,116 @@ test("login screen supports sign-in, account creation, and password reset modes"
   await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
 });
 
-test("print mode removes editing controls and keeps the A4 resume canvas", async ({ page }) => {
+
+test.describe("authentication request handling", () => {
+  test("submits account creation and displays the email confirmation state", async ({ page }) => {
+    let signupPayload: { email?: string; password?: string } | undefined;
+    await page.route("**/auth/v1/signup*", async route => {
+      signupPayload = route.request().postDataJSON();
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: "33333333-3333-4333-8333-333333333333",
+          aud: "authenticated",
+          role: "authenticated",
+          email: "signup-e2e@example.invalid",
+          confirmation_sent_at: new Date().toISOString(),
+          app_metadata: { provider: "email", providers: ["email"] },
+          user_metadata: {},
+          identities: [],
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByLabel("Email address").fill("signup-e2e@example.invalid");
+    await page.getByLabel("Password").fill("Strong-Test-Password-2026!");
+    await page.getByRole("button", { name: /create your account/i }).click();
+
+    await expect(page.getByRole("status")).toContainText("Check your inbox");
+    expect(signupPayload?.email).toBe("signup-e2e@example.invalid");
+    expect(signupPayload?.password).toBe("Strong-Test-Password-2026!");
+  });
+
+  test("requests password recovery and shows a privacy-safe confirmation", async ({ page }) => {
+    let recoveryPayload: { email?: string } | undefined;
+    await page.route("**/auth/v1/recover*", async route => {
+      recoveryPayload = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    });
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Forgot password?" }).click();
+    await page.getByLabel("Email address").fill("recovery-e2e@example.invalid");
+    await page.getByRole("button", { name: /send reset link/i }).click();
+
+    await expect(page.getByRole("status")).toContainText("If an account exists");
+    expect(recoveryPayload?.email).toBe("recovery-e2e@example.invalid");
+  });
+
+  test("shows a safe sign-in error when credentials are rejected", async ({ page }) => {
+    await page.route("**/auth/v1/token?grant_type=password*", async route => {
+      await route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "invalid_credentials", msg: "Invalid login credentials" }),
+      });
+    });
+
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill("invalid-e2e@example.invalid");
+    await page.getByLabel("Password").fill("Wrong-Password-2026!");
+    await page.getByRole("button", { name: /sign in to workspace/i }).click();
+    await expect(page.getByRole("alert")).toContainText(/invalid login credentials/i);
+    await expect(page).toHaveURL(/\\/login$/);
+  });
+});
+
+test("public pages expose a main landmark, a page heading, and named form controls", async ({ page }) => {
+  for (const route of ["/", "/templates", "/builder", "/login"]) {
+    await page.goto(route);
+    await expect(page.locator("main")).toHaveCount(1);
+    await expect(page.locator("h1").first()).toBeVisible();
+    const unnamedControls = await page.locator("input, select, textarea, button").evaluateAll(elements =>
+      elements.filter(element => {
+        const el = element as HTMLInputElement;
+        if (el.type === "hidden") return false;
+        const name = el.getAttribute("aria-label") || el.getAttribute("title") || el.textContent?.trim();
+        const labelledBy = el.getAttribute("aria-labelledby");
+        const associatedLabel = el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement
+          ? Boolean(el.labels?.length)
+          : false;
+        return !name && !labelledBy && !associatedLabel;
+      }).length
+    );
+    expect(unnamedControls, route + " has unnamed interactive controls").toBe(0);
+  }
+});
+
+test("long resumes export to a multi-page A4 PDF without losing the document", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
+  await page.goto("/builder");
+  await page.getByLabel("Full name").fill("Multi-page Resume Verification");
+  await page.getByLabel("Professional title").fill("Senior Systems Engineer");
+  await page.getByLabel("Professional summary").fill("A long resume used to verify page breaks and multi-page PDF output.");
+  for (let index = 0; index < 12; index += 1) {
+    await page.getByRole("button", { name: /add another position/i }).click();
+    await page.getByPlaceholder(/job title · company/i).nth(index + 1).fill(
+      `Role ${index + 1} · Example Company\n2020 — 2024\nDelivered platform improvements, collaborated across teams, documented operational processes, and improved reliability for production services.`
+    );
+  }
+  const pdf = await page.pdf({ format: "A4", printBackground: true });
+  const pdfText = pdf.toString("latin1");
+  expect(pdf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+  expect((pdfText.match(/\\/Type\\s*\\/Page\\b/g) || []).length).toBeGreaterThan(1);
+  expect(pdf.byteLength).toBeGreaterThan(10_000);
+});
+
+\ntest("print mode removes editing controls and keeps the A4 resume canvas", async ({ page }) => {
   await page.goto("/builder");
   await page.getByLabel("Full name").fill("Print Preview Check");
   await page.emulateMedia({ media: "print" });
@@ -207,7 +316,7 @@ test("print mode removes editing controls and keeps the A4 resume canvas", async
   expect(width).toBeLessThan(795);
 });
 
-test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }) => {
+test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }, testInfo) => {\n  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
   await page.goto("/builder");
   await page.getByLabel("Full name").fill("FOGE PDF Export Verification");
   await page.getByLabel("Professional title").fill("Resume Export Test");
