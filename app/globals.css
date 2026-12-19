@@ -299,3 +299,35 @@
 .cover-list-select small{font-size:8px;color:#a1aaa4}
 @media(max-width:1050px){.cover-layout{grid-template-columns:1fr}.cover-library{order:2}}
 @media(max-width:700px){.cover-content .welcome-row{align-items:flex-start}.cover-editor,.cover-library{padding:15px}.cover-letter-textarea{min-height:300px}}
+
+
+/* Transparent ATS match analyzer */
+.ats-disclaimer{border:1px solid #e7ece7;background:#f8faf8;color:#7c8981;border-radius:6px;padding:12px 14px;font-size:9px;line-height:1.7;margin:18px 0}
+.ats-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.ats-select-label{display:grid;gap:6px;font-size:9px;font-weight:600;color:#65736b;margin-bottom:10px}
+.ats-select-label select{border:1px solid #e0e8e2;border-radius:5px;padding:9px;font-size:9px;background:#fff;color:#25342d}
+.ats-textarea{width:100%;min-height:390px;border:1px solid #e0e8e2;border-radius:5px;padding:12px;font:10px/1.8 var(--sans);color:#25342d;resize:vertical;outline:none}
+.ats-textarea:focus{border-color:#77b6a6;box-shadow:0 0 0 3px #edf7f1}
+.ats-word-count{text-align:right;font-size:8px;color:#9aa69e;margin-top:6px}
+.ats-results{display:grid;gap:14px;margin-top:22px}
+.ats-score-card{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border:1px solid #e5ece7;border-radius:8px;padding:22px}
+.ats-score-card h2{font-size:22px;margin:7px 0 4px;letter-spacing:-.03em}
+.ats-score-card p{font-size:9px;color:#829087;margin:0;line-height:1.6}
+.ats-score-ring{width:88px;height:88px;flex:none;border:7px solid #e4f0e8;border-right-color:#4c9a87;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ats-score-ring b{font-size:25px;color:#286f62;line-height:1}
+.ats-score-ring span{font-size:8px;color:#8a978f;margin-top:4px}
+.ats-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ats-breakdown-item{background:#fff;border:1px solid #e8eee9;border-radius:7px;padding:13px}
+.ats-breakdown-item>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#728077;margin-bottom:9px}
+.ats-breakdown-item b{color:#2b7568}
+.ats-keywords-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ats-keywords-grid .jobs-list-panel h2,.ats-suggestions h2{font-size:13px;margin:0 0 12px}
+.ats-chip-list{display:flex;flex-wrap:wrap;gap:6px}
+.ats-chip{font-size:8px;border-radius:20px;padding:6px 9px}
+.ats-chip.matched{background:#eaf5ef;color:#287355}
+.ats-chip.missing{background:#fbf3eb;color:#98633b}
+.ats-chip-list p{font-size:9px;color:#8b978f}
+.ats-suggestions ul{padding-left:17px;margin:0;color:#69776e;font-size:9px;line-height:1.8}
+.ats-suggestions>p{border-top:1px solid #edf1ed;padding-top:10px;margin:12px 0 0;color:#9aa69e;font-size:8px;line-height:1.6}
+@media(max-width:900px){.ats-input-grid,.ats-keywords-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.ats-content .welcome-row{align-items:flex-start}.ats-input-grid .jobs-form-card{padding:15px}.ats-textarea{min-height:300px}.ats-score-card{padding:16px}.ats-breakdown{grid-template-columns:1fr}}
