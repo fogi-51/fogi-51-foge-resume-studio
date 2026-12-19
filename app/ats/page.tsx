@@ -6,6 +6,18 @@ import { createClient } from "@/lib/supabase/client";
 
 type ResumeData={name?:string;title?:string;email?:string;phone?:string;location?:string;summary?:string;experience?:string;education?:string;skills?:string;experienceEntries?:string[];educationEntries?:string[]};
 type ResumeOption={id:string;name:string;template:string;data:ResumeData};
+
+function resumeToText(data: ResumeData): string {
+  return [data.name, data.title, data.email, data.phone, data.location, data.summary,
+    ...(data.experienceEntries || []), data.experience,
+    ...(data.educationEntries || []), data.education, data.skills]
+    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+    .join("\\n\\n");
+}
+
+function words(value: string): string[] {
+  return value.trim() ? value.trim().split(/\\s+/) : [];
+}
 import { analyzeATS, type ATSAnalysis } from "@/lib/ats";
 
 export default function ATSPage(){
