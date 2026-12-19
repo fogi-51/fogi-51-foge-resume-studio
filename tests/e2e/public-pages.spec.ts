@@ -30,7 +30,7 @@ test.describe("public marketing and template experience", () => {
 
   test("private workspace redirects unauthenticated visitors to sign in", async ({ page }) => {
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\\/login\\?next=\\/dashboard/);
+    await expect(page).toHaveURL(url => url.pathname === "/login" && url.searchParams.get("next") === "/dashboard");
     await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
   });
 });
