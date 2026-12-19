@@ -60,6 +60,8 @@ Option C: deliver a focused Resume Studio first, then expand it into a connected
 - Account-owned resume storage with Row Level Security.
 - Public table grants hardened; anon table access removed.
 - Private AI usage table and server-side daily quota.
+- Security-definer quota implementation isolated in a non-exposed schema; public RPC wrapper uses invoker rights.
+- Supabase security advisor no longer flags the authenticated SECURITY DEFINER function.
 - CI enforces ESLint, production dependency audit, TypeScript and production build.
 - Preview deployment is built from the feature branch.
 - Remaining release gates: configure Supabase Auth redirect allowlist, enable leaked-password protection, add the FreeLLMAPI server key, verify authenticated flows and CRUD in the protected preview, perform mobile/accessibility/performance QA, and approve production promotion.
