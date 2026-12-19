@@ -6,8 +6,6 @@ self.addEventListener("push", event => {
   const path = typeof payload.url === "string" && payload.url.startsWith("/") ? payload.url : "/career";
   event.waitUntil(self.registration.showNotification(title, {
     body,
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
     data: { path },
     tag: typeof payload.tag === "string" ? payload.tag : "foge-career-reminder"
   }));
