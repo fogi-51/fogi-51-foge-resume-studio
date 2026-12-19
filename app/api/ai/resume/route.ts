@@ -5,12 +5,7 @@ import { extractAIOutput } from "@/lib/ai-gateway";
 export const runtime = "nodejs";
 export const maxDuration = 45;
 
-const taskInstructions: Record<string,string> = {
-  summary: "Rewrite the professional summary for clarity, relevance and a confident professional tone. Keep it concise and ATS-readable.",
-  experience: "Rewrite the work experience content into strong, concise achievement-focused bullets. Preserve every fact and do not invent metrics, tools, employers or responsibilities.",
-  skills: "Organise the supplied skills into a clean, role-relevant skills section. Do not add skills that are not supported by the source content.",
-  cover_letter: "Draft a tailored, professional cover letter using only facts in the resume and requirements in the job description. Do not invent experience, qualifications or achievements.",
-};
+import { validateAIRequest, taskInstructions } from "@/lib/ai-request";
 
 export async function POST(request: Request) {
   try {
@@ -33,17 +28,11 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "Request body must be a JSON object." }, { status: 400 });
     }
-    const input = body as { task?: unknown; text?: unknown; jobDescription?: unknown };
-    if (input.task !== undefined && typeof input.task !== "string") return NextResponse.json({ error: "Writing task must be a string." }, { status: 400 });
-    if (input.text !== undefined && typeof input.text !== "string") return NextResponse.json({ error: "Resume content must be plain text." }, { status: 400 });
-    if (input.jobDescription !== undefined && typeof input.jobDescription !== "string") return NextResponse.json({ error: "Job description must be plain text." }, { status: 400 });
-    const task = input.task || "summary";
-    const source = (input.text || "").trim();
-    const jobDescription = (input.jobDescription || "").trim();
-    if (!taskInstructions[task]) return NextResponse.json({ error: "Unsupported writing task." }, { status: 400 });
-    if (source.length < 30 || source.length > 12000) return NextResponse.json({ error: "Resume content must be between 30 and 12,000 characters." }, { status: 400 });
-    if (task === "cover_letter" && !jobDescription) return NextResponse.json({ error: "Add the target job description for a tailored cover letter." }, { status: 400 });
-    if (jobDescription.length > 10000) return NextResponse.json({ error: "Job description is too long. Keep it under 10,000 characters." }, { status: 400 });
+    const validation = validateAIRequest(body);
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: validation.status });
+    }
+    const { task, source, jobDescription } = validation.value;
 
     const { data: quotaAvailable, error: quotaError } = await supabase.rpc("consume_ai_request", { max_per_day: 20 });
     if (quotaError) return NextResponse.json({ error: "Could not verify AI usage limits. Try again later." }, { status: 503 });
