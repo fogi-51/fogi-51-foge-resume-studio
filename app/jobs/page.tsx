@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const stages = ["Saved", "Applied", "Assessment", "Interview", "Offer", "Rejected"] as const;
@@ -28,7 +28,7 @@ export default function JobsPage() {
   const [notice, setNotice] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const supabase = createClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -41,9 +41,9 @@ export default function JobsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load your applications.");
     }
-  };
+  }, []);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
