@@ -10,6 +10,7 @@ declare
   resumes_policy_count integer;
   public_quota_is_invoker boolean;
   private_quota_is_definer boolean;
+  resume_updated_at_trigger boolean;
 begin
   select c.relrowsecurity into resumes_rls
   from pg_catalog.pg_class c
@@ -41,6 +42,21 @@ begin
 
   if resumes_policy_count <> 1 then
     raise exception 'SECURITY CHECK FAILED: resumes owner-only ALL policy is missing or incorrect';
+  end if;
+
+  select exists (
+    select 1
+    from pg_catalog.pg_trigger t
+    join pg_catalog.pg_class c on c.oid = t.tgrelid
+    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname = 'resumes'
+      and t.tgname = 'set_resumes_updated_at'
+      and not t.tgisinternal
+  ) into resume_updated_at_trigger;
+
+  if resume_updated_at_trigger is distinct from true then
+    raise exception 'SECURITY CHECK FAILED: resumes updated_at trigger is missing';
   end if;
 
   if has_table_privilege('anon', 'public.resumes', 'SELECT')
