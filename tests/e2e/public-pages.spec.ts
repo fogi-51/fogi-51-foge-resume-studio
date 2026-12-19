@@ -34,6 +34,37 @@ test.describe("public marketing and template experience", () => {
     await expect(page.getByRole("heading", { name: "Atlas", exact: true })).toHaveCount(0);
   });
 
+
+  test("all public routes render directly without authentication", async ({ page }) => {
+    for (const route of ["/", "/templates", "/builder", "/login"]) {
+      const response = await page.goto(route);
+      expect(response?.status(), route + " HTTP status").toBeLessThan(400);
+      await expect(page.locator("body")).toBeVisible();
+      await expect(page.locator("body")).not.toContainText("Application error");
+    }
+  });
+
+  test("every private workspace route redirects guests to sign in", async ({ page }) => {
+    const protectedRoutes = [
+      "/dashboard",
+      "/jobs",
+      "/interview",
+      "/career",
+      "/cover-letters",
+      "/ats",
+      "/ai-writer",
+      "/reset-password",
+    ];
+
+    for (const route of protectedRoutes) {
+      await page.goto(route);
+      await expect(page).toHaveURL(url =>
+        url.pathname === "/login" && url.searchParams.get("next") === route
+      );
+      await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+    }
+  });
+
   test("private workspace redirects unauthenticated visitors to sign in", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(url => url.pathname === "/login" && url.searchParams.get("next") === "/dashboard");
