@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { analyzeATS } from "../lib/ats";
+import { analyzeATS } from "../../lib/ats";
 
 test.describe("public marketing and template experience", () => {
   test("homepage renders the primary value proposition and navigation", async ({ page }, testInfo) => {
