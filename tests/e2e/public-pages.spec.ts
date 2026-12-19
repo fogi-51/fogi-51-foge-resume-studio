@@ -70,6 +70,39 @@ test.describe("resume builder workflow", () => {
     expect(saved).toBe(true);
   });
 
+  test("restores a saved local draft and selected template after a full page reload", async ({ page }) => {
+    await page.goto("/builder");
+    await page.getByLabel("Full name").fill("Katherine Johnson");
+    await page.getByLabel("Professional title").fill("Aerospace Mathematician");
+    await page.getByLabel("Professional summary").fill("Applied mathematics to complex flight and orbital calculations.");
+    await page.getByLabel("Resume template").selectOption("vertex");
+    await expect(page.getByText("Saved on this device")).toBeVisible({ timeout: 10000 });
+
+    const savedId = await page.evaluate(() => {
+      const records = JSON.parse(localStorage.getItem("foge-resumes") || "[]");
+      const record = records.find((item: { data?: { name?: string } }) => item.data?.name === "Katherine Johnson");
+      return record?.id as string | undefined;
+    });
+    expect(savedId).toBeTruthy();
+
+    await page.goto("/builder?id=" + encodeURIComponent(savedId!) + "&template=vertex");
+    await expect(page.getByLabel("Full name")).toHaveValue("Katherine Johnson");
+    await expect(page.getByLabel("Professional title")).toHaveValue("Aerospace Mathematician");
+    await expect(page.getByLabel("Professional summary")).toHaveValue("Applied mathematics to complex flight and orbital calculations.");
+    await expect(page.getByLabel("Resume template")).toHaveValue("vertex");
+    await expect(page.locator(".resume-live")).toHaveClass(/template-vertex/);
+  });
+
+  test("recovers safely when browser draft storage contains malformed JSON", async ({ page }) => {
+    await page.goto("/builder");
+    await page.evaluate(() => localStorage.setItem("foge-resumes", "{not valid json"));
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Tell your story." })).toBeVisible();
+    await expect(page.getByLabel("Full name")).toHaveValue("");
+    await page.getByLabel("Full name").fill("Safe Recovery Check");
+    await expect(page.locator(".resume-live .live-header h1")).toHaveText("Safe Recovery Check");
+  });
+
   test("section visibility controls update the printable resume preview", async ({ page }) => {
     await page.goto("/builder");
     await page.getByLabel("Full name").fill("Grace Hopper");
