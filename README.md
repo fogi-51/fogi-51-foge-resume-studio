@@ -20,6 +20,10 @@ A resume-building workspace designed as the first module of an expandable career
 ```bash
 npm install
 npm run dev
+
+# Browser QA (after installing Playwright Chromium)
+npx playwright install chromium
+npm run test:e2e
 ```
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in your local environment. Never add secret or service-role keys to client code.
@@ -43,7 +47,7 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in you
 - Rule-based ATS match estimate with transparent scoring
 - FOGE AI Writer endpoint wired to the FreeLLMAPI gateway, with a per-account daily quota and server-only credentials
 - Database migration with per-user RLS for resume records
-- CI checks for ESLint, production dependency audit, TypeScript and production build
+- CI checks for ESLint, production dependency audit, TypeScript, production build, and Playwright desktop/mobile browser smoke tests
 
 **Important limitations:** Cloud sync requires the configured Supabase Auth email flow and the Vercel environment variables. Existing browser-only drafts remain local until opened and saved while signed in. The export action uses the browser's native print-to-PDF flow. In the print dialog, choose “Save as PDF” and enable background graphics for the closest template match. A dedicated server-side PDF renderer and automated visual/export tests remain future quality gates. The AI Writer UI and authenticated server endpoint are implemented, but generation remains disabled until the FreeLLMAPI unified key (from its Keys page) is added to Vercel as the server-side `AI_API_KEY`. AI generation is limited to 20 requests per account per day. The quota implementation uses a non-exposed `private` schema; only an invoker wrapper is exposed through the Data API. The ATS analyzer is a rule-based estimate, not a third-party ATS score. The Auth security advisor still flags leaked-password protection as disabled; this setting must be enabled in the Supabase Auth dashboard before public account registration is treated as fully production-hardened. The Supabase Auth redirect allowlist must also include the active Vercel preview and final production origins.
 
