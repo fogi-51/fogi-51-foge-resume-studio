@@ -189,7 +189,7 @@ test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }) 
 test.describe("ATS analysis scoring", () => {
   test("scores matching terms and standard resume sections deterministically", () => {
     const result = analyzeATS(
-      "PROFESSIONAL SUMMARY\\nNetwork administrator with Windows Server and Active Directory skills.\\nPROFESSIONAL EXPERIENCE\\nManaged 25 servers and resolved 90% of tickets.\\nEDUCATION\\nDiploma in networking.\\nSKILLS\\nWindows Server, Active Directory, networking.",
+      "PROFESSIONAL SUMMARY\nNetwork administrator with Windows Server and Active Directory skills.\nPROFESSIONAL EXPERIENCE\nManaged 25 servers and resolved 90% of tickets.\nEDUCATION\nDiploma in networking.\nSKILLS\nWindows Server, Active Directory, networking.",
       "Network administrator required. Windows Server, Active Directory, networking, troubleshooting and cloud skills preferred."
     );
     expect(result.matched).toContain("networking");
@@ -209,8 +209,8 @@ test.describe("ATS analysis scoring", () => {
   });
 
   test("does not reward repeated job-description words as separate keywords", () => {
-    const one = analyzeATS("SKILLS\\nPython, SQL, Docker", "Python SQL Docker");
-    const repeated = analyzeATS("SKILLS\\nPython SQL Docker", "Python Python Python SQL SQL Docker Docker Docker");
+    const one = analyzeATS("SKILLS\nPython, SQL, Docker", "Python SQL Docker");
+    const repeated = analyzeATS("SKILLS\nPython SQL Docker", "Python Python Python SQL SQL Docker Docker Docker");
     expect(repeated.keywordScore).toBe(one.keywordScore);
   });
 });
