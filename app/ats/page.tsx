@@ -6,50 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 
 type ResumeData={name?:string;title?:string;email?:string;phone?:string;location?:string;summary?:string;experience?:string;education?:string;skills?:string;experienceEntries?:string[];educationEntries?:string[]};
 type ResumeOption={id:string;name:string;template:string;data:ResumeData};
-type Analysis={score:number;keywordScore:number;sectionScore:number;lengthScore:number;impactScore:number;wordCount:number;matched:string[];missing:string[];suggestions:string[]};
-const stopWords=new Set("about above after again against all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why will with you your yours yourself yourselves role company job work team experience skills ability strong including required preferred responsible".split(" "));
-const words=(value:string)=>value.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g)||[];
-function resumeToText(data:ResumeData){
-  const experience=data.experienceEntries?.filter(Boolean).join("\n\n")||data.experience||"";
-  const education=data.educationEntries?.filter(Boolean).join("\n\n")||data.education||"";
-  return [
-    data.name||"",data.title||"",data.email||"",data.phone||"",data.location||"",
-    data.summary?"PROFESSIONAL SUMMARY\n"+data.summary:"",
-    experience?"PROFESSIONAL EXPERIENCE\n"+experience:"",
-    education?"EDUCATION\n"+education:"",
-    data.skills?"SKILLS\n"+data.skills:"",
-  ].filter(Boolean).join("\n\n");
-}
-function analyze(resume:string,job:string):Analysis{
-  const frequency=new Map<string,number>();
-  for(const token of words(job)){if(!stopWords.has(token))frequency.set(token,(frequency.get(token)||0)+1);}
-  const keywords=[...frequency.entries()].sort((a,b)=>b[1]-a[1]).slice(0,25).map(([word])=>word);
-  const resumeWords=new Set(words(resume));
-  const matched=keywords.filter(word=>resumeWords.has(word));
-  const missing=keywords.filter(word=>!resumeWords.has(word));
-  const keywordScore=keywords.length?Math.round(matched.length/keywords.length*100):0;
-  const checks=[/summary|profile|objective/i,/experience|employment|professional history/i,/education|academic/i,/skills|technical skills/i];
-  const sectionScore=Math.round(checks.filter(rule=>rule.test(resume)).length/4*100);
-  const wordCount=words(resume).length;
-  const lengthScore=wordCount>=300&&wordCount<=900?100:wordCount>=180&&wordCount<=1200?70:wordCount>0?40:0;
-  const metrics=(resume.match(/\b\d+(?:[.,]\d+)?\s?%|\$\s?\d+|\b\d+\s?(?:users|clients|projects|servers|tickets|hours|days|weeks|months|years)\b/gi)||[]).length;
-  const impactScore=Math.min(100,metrics*25);
-  const score=Math.round(keywordScore*.55+sectionScore*.25+lengthScore*.1+impactScore*.1);
-  const suggestions:string[]=[];
-  if(missing.length)suggestions.push("Add relevant terms only where they truthfully match your experience. Prioritise: "+missing.slice(0,6).join(", ")+".");
-  if(sectionScore<100)suggestions.push("Use clear, standard headings for summary, experience, education and skills.");
-  if(lengthScore<70)suggestions.push("Add enough relevant detail to explain your recent experience without padding the document.");
-  if(impactScore<50)suggestions.push("Strengthen experience bullets with measurable outcomes, scale or service improvements where accurate.");
-  if(!suggestions.length)suggestions.push("Your draft covers the main checks. Tailor the wording to the role and proofread before sending.");
-  return {score,keywordScore,sectionScore,lengthScore,impactScore,wordCount,matched,missing,suggestions};
-}
+import { analyzeATS, type ATSAnalysis } from "@/lib/ats";
 
 export default function ATSPage(){
   const [resumes,setResumes]=useState<ResumeOption[]>([]);
   const [selectedId,setSelectedId]=useState("");
   const [resumeText,setResumeText]=useState("");
   const [jobDescription,setJobDescription]=useState("");
-  const [result,setResult]=useState<Analysis|null>(null);
+  const [result,setResult]=useState<ATSAnalysis|null>(null);
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(true);
   const load=useCallback(async()=>{
@@ -68,7 +32,7 @@ export default function ATSPage(){
   },[]);
   useEffect(()=>{void load();},[load]);
   const selectResume=(id:string)=>{setSelectedId(id);const item=resumes.find(x=>x.id===id);if(item)setResumeText(resumeToText(item.data||{}));setResult(null);};
-  const runAnalysis=()=>{setError("");if(!resumeText.trim()||!jobDescription.trim()){setError("Add resume content and the target job description first.");return;}setResult(analyze(resumeText,jobDescription));};
+  const runAnalysis=()=>{setError("");if(!resumeText.trim()||!jobDescription.trim()){setError("Add resume content and the target job description first.");return;}setResult(analyzeATS(resumeText,jobDescription));};
   const scoreLabel=useMemo(()=>!result?"":result.score>=80?"Strong alignment":result.score>=60?"Moderate alignment":"Needs tailoring",[result]);
   return <div className="app-shell">
     <aside className="sidebar"><Link href="/" className="brand side-brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> STUDIO</span></span></Link><div className="side-label">WORKSPACE</div><Link className="side-link" href="/dashboard"><span>▦</span> Overview</Link><Link className="side-link" href="/templates"><span>▤</span> Resume templates</Link><Link className="side-link" href="/builder"><span>✎</span> Resume builder</Link><div className="side-label side-gap">CAREER TOOLS</div><Link className="side-link" href="/jobs"><span>⌕</span> Job tracker</Link><Link className="side-link" href="/interview"><span>✳</span> Interview prep</Link><Link className="side-link" href="/career"><span>◎</span> Career goals</Link><Link className="side-link" href="/cover-letters"><span>▤</span> Cover letters</Link><Link className="side-link active" href="/ats"><span>⌁</span> ATS analyzer</Link><div className="sidebar-bottom"><div className="help-card"><b>Make the match clearer.</b><p>Compare your resume against the role requirements.</p><Link href="/builder">Improve your resume ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div></div></div></aside>
