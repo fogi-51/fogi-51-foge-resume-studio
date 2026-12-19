@@ -12,7 +12,10 @@ type FormData = {
 };
 type ResumeRecord = {
   id: string; name: string; role: string; updated: string; template: string; data: FormData;
+  sectionOrder?: string[]; hiddenSections?: string[];
 };
+const SECTION_ORDER = ["summary", "experience", "education", "skills"];
+const SECTION_LABELS: Record<string, string> = { summary: "Profile", experience: "Experience", education: "Education", skills: "Skills" };
 const STORAGE_KEY = "foge-resumes";
 const blank: FormData = {
   name: "", title: "", email: "", phone: "", location: "",
@@ -35,6 +38,8 @@ function BuilderContent() {
   const [hydrated, setHydrated] = useState(false);
   const [saveState, setSaveState] = useState("Not saved yet");
   const [showDelete, setShowDelete] = useState(false);
+  const [sectionOrder, setSectionOrder] = useState<string[]>(SECTION_ORDER);
+  const [hiddenSections, setHiddenSections] = useState<string[]>([]);
 
   useEffect(() => {
     const id = params.get("id");
@@ -85,7 +90,7 @@ function BuilderContent() {
       }
     }, 650);
     return () => window.clearTimeout(timeout);
-  }, [form, template, hydrated, resumeId, router]);
+  }, [form, template, hydrated, resumeId, router, sectionOrder, hiddenSections]);
 
   const active = useMemo(() => templates.find(item => item.id === template) || templates[0], [template]);
   const update = (key: keyof FormData, value: string) => setForm(current => ({ ...current, [key]: value }));
@@ -147,7 +152,7 @@ function BuilderContent() {
         <label>Skills<textarea rows={4} value={form.skills} onChange={e => update("skills", e.target.value)} placeholder="Add skills separated by commas."/></label>
         <div className="editor-section-title">03 <b>DESIGN</b></div>
         <label>Resume template<select value={template} onChange={e => setTemplate(e.target.value)}>{templates.map(item => <option value={item.id} key={item.id}>{item.name} · {item.category}</option>)}</select></label>
-        <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Export / Print resume ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
+        <div className="editor-section-title">04 <b>SECTION LAYOUT</b></div>\n        <p className="layout-help">Choose what appears on your resume and arrange the sections in your preferred order.</p>\n        <div className="section-layout-list">{sectionOrder.map((key, index) => <div className="section-layout-row" key={key}><span className="section-layout-name">{SECTION_LABELS[key]}</span><div className="section-layout-actions"><button type="button" onClick={() => moveSection(key, -1)} disabled={index === 0} aria-label={"Move " + SECTION_LABELS[key] + " up"}>↑</button><button type="button" onClick={() => moveSection(key, 1)} disabled={index === sectionOrder.length - 1} aria-label={"Move " + SECTION_LABELS[key] + " down"}>↓</button><button type="button" className={hiddenSections.includes(key) ? "is-hidden" : ""} onClick={() => toggleSection(key)}>{hiddenSections.includes(key) ? "Show" : "Hide"}</button></div></div>)}</div>\n        <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Export / Print resume ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
         <p className="local-note">Drafts currently stay in this browser only. Sign-in and secure cloud backup are planned for a later phase.</p>
       </aside>
       <main className="preview-panel">
@@ -157,8 +162,8 @@ function BuilderContent() {
             <h1>{form.name || "Your Name"}</h1><h2>{form.title || "Professional Title"}</h2>
             <p>{[form.location, form.email, form.phone].filter(Boolean).join("　·　") || "City · email@example.com · phone"}</p>
           </div>
-          {sections.map(section => section.value.trim() && <section key={section.key}><h3>{section.title}</h3><p className={section.key === "experience" || section.key === "education" ? "preserve-lines" : ""}>{section.value}</p></section>)}
-          {!sections.some(section => section.value.trim()) && <div className="preview-empty"><span>✦</span><b>Your resume takes shape here.</b><p>Start adding your details in the editor. Your preview updates as you type.</p></div>}
+          {sections.filter(section => !hiddenSections.includes(section.key)).map(section => section.value.trim() && <section key={section.key}><h3>{section.title}</h3><p className={section.key === "experience" || section.key === "education" ? "preserve-lines" : ""}>{section.value}</p></section>)}
+          {!sections.some(section => !hiddenSections.includes(section.key) && section.value.trim()) && <div className="preview-empty"><span>✦</span><b>Your resume takes shape here.</b><p>Start adding your details in the editor. Your preview updates as you type.</p></div>}
           <div className="resume-footer-mark">FOGE RESUME STUDIO</div>
         </article>
       </main>
