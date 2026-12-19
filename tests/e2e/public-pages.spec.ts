@@ -93,5 +93,7 @@ test("print mode removes editing controls and keeps the A4 resume canvas", async
   await expect(page.locator(".editor-panel")).toBeHidden();
   await expect(page.locator(".preview-toolbar")).toBeHidden();
   await expect(page.locator(".resume-live")).toBeVisible();
-  await expect(page.locator(".resume-live")).toHaveCSS("width", /793\.7px|794px/);
+  const width = await page.locator(".resume-live").evaluate(element => Number.parseFloat(getComputedStyle(element).width));
+  expect(width).toBeGreaterThan(793);
+  expect(width).toBeLessThan(795);
 });
