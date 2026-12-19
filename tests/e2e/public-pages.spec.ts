@@ -39,6 +39,10 @@ test.describe("public marketing and template experience", () => {
     for (const route of ["/", "/templates", "/builder", "/login"]) {
       const response = await page.goto(route);
       expect(response?.status(), route + " HTTP status").toBeLessThan(400);
+      const headers = await response?.allHeaders();
+      expect(headers?.["x-content-type-options"]).toBe("nosniff");
+      expect(headers?.["x-frame-options"]).toBe("DENY");
+      expect(headers?.["referrer-policy"]).toBe("strict-origin-when-cross-origin");
       await expect(page.locator("body")).toBeVisible();
       await expect(page.locator("body")).not.toContainText("Application error");
     }
