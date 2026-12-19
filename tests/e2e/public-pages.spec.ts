@@ -271,13 +271,11 @@ test("public pages expose a main landmark, a page heading, and named form contro
     await expect(page.locator("h1").first()).toBeVisible();
     const unnamedControls = await page.locator("input, select, textarea, button").evaluateAll(elements =>
       elements.filter(element => {
-        const el = element as HTMLInputElement;
-        if (el.type === "hidden") return false;
+        const el = element as HTMLElement;
+        if (el instanceof HTMLInputElement && el.type === "hidden") return false;
         const name = el.getAttribute("aria-label") || el.getAttribute("title") || el.textContent?.trim();
         const labelledBy = el.getAttribute("aria-labelledby");
-        const associatedLabel = el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement
-          ? Boolean(el.labels?.length)
-          : false;
+        const associatedLabel = Boolean(el.closest("label"));
         return !name && !labelledBy && !associatedLabel;
       }).length
     );
