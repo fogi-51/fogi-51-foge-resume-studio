@@ -27,6 +27,8 @@ npm run dev
 - Workspace dashboard
 - Six resume template previews and category filters
 - Resume editor with live preview
+- Repeatable work experience and education entries with add/remove controls
+- Backward-compatible loading of older single-textarea drafts
 - Browser-local autosave for resume drafts
 - Resume library search, duplicate and delete actions
 - Browser print-to-PDF export workflow
