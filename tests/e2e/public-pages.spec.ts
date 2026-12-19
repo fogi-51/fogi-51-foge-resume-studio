@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { analyzeATS } from "../../lib/ats";
+import { extractAIOutput } from "../../lib/ai-gateway";
 import { mergeCloudAndLocalResumes, toResumeUpsertRows } from "../../lib/resume-sync";
 
 test.describe("public marketing and template experience", () => {
@@ -258,5 +259,26 @@ test.describe("resume cloud sync data integrity", () => {
     expect(rows[0].section_order).toEqual(["skills", "experience"]);
     expect(rows[0].hidden_sections).toEqual(["education"]);
     expect(rows[0].user_id).toBe("user-456");
+  });
+});
+
+
+test.describe("AI gateway response handling", () => {
+  test("extracts standard text completion responses", () => {
+    expect(extractAIOutput({ choices: [{ message: { content: "  A stronger summary.  " } }] }))
+      .toBe("A stronger summary.");
+  });
+
+  test("joins multipart text responses and ignores non-text parts", () => {
+    expect(extractAIOutput({ choices: [{ message: { content: [
+      { text: "First paragraph." }, { image: "ignored" }, { text: "Second paragraph." },
+    ] } }] })).toBe("First paragraph.\nSecond paragraph.");
+  });
+
+  test("rejects malformed, missing and empty gateway payloads", () => {
+    expect(extractAIOutput(null)).toBe("");
+    expect(extractAIOutput({})).toBe("");
+    expect(extractAIOutput({ choices: [] })).toBe("");
+    expect(extractAIOutput({ choices: [{ message: { content: [{ image: "no text" }] } }] })).toBe("");
   });
 });
