@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
   const [storageState, setStorageState] = useState("Loading workspace…");
+  const [workspaceError, setWorkspaceError] = useState("");
   useEffect(() => {
     let active = true;
     const loadWorkspace = async () => {
@@ -70,10 +71,21 @@ export default function Dashboard() {
   const deleteResume = async (id: string) => {
     const item = resumes.find(resume => resume.id === id);
     if (!item || !window.confirm("Delete " + item.name + "? This cannot be undone.")) return;
-    const next = resumes.filter(resume => resume.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setResumes(next);
-    try { const supabase = createClient(); const { data: { user } } = await supabase.auth.getUser(); if (user) await supabase.from("resumes").delete().eq("id", id).eq("user_id", user.id); } catch { /* Local removal remains available if cloud is offline. */ }
+    setWorkspaceError("");
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (user) {
+        const { error } = await supabase.from("resumes").delete().eq("id", id).eq("user_id", user.id);
+        if (error) throw error;
+      }
+      const next = resumes.filter(resume => resume.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setResumes(next);
+    } catch {
+      setWorkspaceError("Could not delete this resume from your account. It has been kept so it does not reappear unexpectedly.");
+    }
   };
 
   const signOut = async () => { try { const supabase = createClient(); await supabase.auth.signOut(); } finally { window.location.assign("/"); } };
@@ -92,6 +104,7 @@ export default function Dashboard() {
     <main className="dashboard-main">
       <header className="dash-top"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="status-pill"><i/> {storageState}</span>{accountEmail && <span className="account-email">{accountEmail}</span>}<button className="signout-button" onClick={signOut}>Sign out</button><span className="user-avatar">F</span></div></header>
       <section className="dash-content">
+        {workspaceError && <p className="jobs-message error" role="alert">{workspaceError}</p>}
         <div className="welcome-row"><div><div className="eyebrow">YOUR CAREER WORKSPACE</div><h1>Good things start with a plan.</h1><p>Build your story, keep your progress in one place, and move forward with purpose.</p></div><button className="button button-primary" onClick={createResume}>＋ Create resume</button></div>
         <div className="stats-grid"><article className="stat-card"><span>RESUMES CREATED</span><b>{resumes.length.toString().padStart(2,"0")}</b><small>Your career documents</small></article><article className="stat-card"><span>TEMPLATES AVAILABLE</span><b>06</b><small>Distinct visual styles</small></article><article className="stat-card"><span>CAREER WORKSPACE</span><b>01</b><small>One place to get organised</small></article></div>
         <div className="dash-section-head"><div><h2>Your resumes</h2><p>Open a draft, make a copy or remove an old version.</p></div><Link className="text-link" href="/templates">Explore templates →</Link></div>
