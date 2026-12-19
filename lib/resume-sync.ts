@@ -45,7 +45,7 @@ export function mergeCloudAndLocalResumes<T extends { id: string }>(cloud: T[], 
 
 /** Keep browser drafts isolated by account. Untagged legacy drafts remain guest-only. */
 export function getVisibleLocalResumes<T extends { ownerId?: string | null }>(drafts: T[], userId: string | null): T[] {
-  return drafts.filter((draft) => userId ? draft.ownerId === userId : draft.ownerId == null);
+  return drafts.filter((draft) => userId ? draft.ownerId === userId : draft.ownerId === null || draft.ownerId === undefined);
 }
 
 /** Update one local draft without discarding drafts belonging to other accounts. */
