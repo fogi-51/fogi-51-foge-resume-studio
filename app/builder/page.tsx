@@ -55,9 +55,13 @@ function BuilderContent() {
           experienceEntries: saved.experienceEntries?.length ? saved.experienceEntries : (saved.experience ? [saved.experience] : [""]),
           educationEntries: saved.educationEntries?.length ? saved.educationEntries : (saved.education ? [saved.education] : [""])
         });
+        setSectionOrder(Array.isArray(existing.sectionOrder) ? [...SECTION_ORDER.filter(key => existing.sectionOrder!.includes(key)), ...SECTION_ORDER.filter(key => !existing.sectionOrder!.includes(key))] : SECTION_ORDER);
+        setHiddenSections(Array.isArray(existing.hiddenSections) ? existing.hiddenSections.filter(key => SECTION_ORDER.includes(key)) : []);
       } else setForm(blank);
     } else {
       setForm(blank);
+      setSectionOrder(SECTION_ORDER);
+      setHiddenSections([]);
     }
     setHydrated(true);
   }, [params]);
@@ -77,7 +81,9 @@ function BuilderContent() {
           role: form.title.trim() || "Add your target role",
           updated: new Date().toLocaleString(),
           template,
-          data: form
+          data: form,
+          sectionOrder,
+          hiddenSections
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify([current, ...all.filter(item => item.id !== id)]));
         if (!resumeId) {
@@ -99,7 +105,9 @@ function BuilderContent() {
   const addEntry = (key: "experienceEntries" | "educationEntries") =>
     setForm(current => ({ ...current, [key]: [...current[key], ""] }));
   const removeEntry = (key: "experienceEntries" | "educationEntries", index: number) =>
-    setForm(current => ({ ...current, [key]: current[key].filter((_, i) => i !== index).length ? current[key].filter((_, i) => i !== index) : [""] }));
+    setForm(current => { const remaining = current[key].filter((_, i) => i !== index); return { ...current, [key]: remaining.length ? remaining : [""] }; });
+  const moveSection = (key: string, direction: -1 | 1) => setSectionOrder(current => { const from = current.indexOf(key); const to = from + direction; if (from < 0 || to < 0 || to >= current.length) return current; const next = [...current]; [next[from], next[to]] = [next[to], next[from]]; return next; });
+  const toggleSection = (key: string) => setHiddenSections(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key]);
   const removeResume = () => {
     if (!resumeId) { router.push("/dashboard"); return; }
     const remaining = readResumes().filter(item => item.id !== resumeId);
