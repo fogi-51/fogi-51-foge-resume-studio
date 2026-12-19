@@ -336,3 +336,23 @@
 .auth-forgot,.auth-back-link{justify-self:end;border:0;background:none;color:#26796c;font-size:9px;padding:0;text-align:right}
 .auth-back-link{justify-self:start;margin:-8px 0 18px}
 .auth-forgot:hover,.auth-back-link:hover{text-decoration:underline}
+
+
+/* FOGE AI Writer */
+.ai-truth-note{border:1px solid #e7ece7;background:#f8faf8;color:#7c8981;border-radius:6px;padding:12px 14px;font-size:9px;line-height:1.7;margin:18px 0}
+.ai-writer-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:18px;align-items:start}
+.ai-task-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}
+.ai-task-list button{display:grid;gap:5px;text-align:left;border:1px solid #e7ede8;border-radius:6px;background:#fff;padding:10px}
+.ai-task-list button.selected{border-color:#8dbbad;background:#f3f8f4}
+.ai-task-list b{font-size:9px;color:#34443a}
+.ai-task-list span{font-size:8px;color:#89958e;line-height:1.5}
+.ai-select-label,.ai-field-label{display:grid;gap:6px;color:#65736b;font-size:9px;font-weight:600;margin:12px 0}
+.ai-select-label select,.ai-field-label textarea{width:100%;border:1px solid #e0e8e2;border-radius:5px;background:#fff;padding:10px;color:#25342d;font-size:9px;line-height:1.7;outline:none;min-width:0}
+.ai-field-label textarea{resize:vertical;white-space:pre-wrap}
+.ai-select-label select:focus,.ai-field-label textarea:focus{border-color:#77b6a6;box-shadow:0 0 0 3px #edf7f1}
+.ai-task-description{font-size:8px;color:#89958e;line-height:1.6;margin:8px 0}
+.ai-output-panel{min-height:420px}
+.ai-output pre{white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.85 var(--sans);color:#44534a;margin:16px 0}
+.ai-output>p{border-top:1px solid #edf1ed;padding-top:12px;color:#9aa69e;font-size:8px;line-height:1.6}
+@media(max-width:1000px){.ai-writer-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.ai-writer-content .welcome-row{align-items:flex-start}.ai-writer-grid>.jobs-form-card,.ai-output-panel{padding:15px}.ai-task-list{grid-template-columns:1fr}}
