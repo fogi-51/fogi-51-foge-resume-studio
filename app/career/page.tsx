@@ -17,7 +17,8 @@ export default function CareerPage() {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [notificationPrefs,setNotificationPrefs]=useState<NotificationPreferences>({email_enabled:false,push_enabled:false,timezone:"UTC"});
-  const [notificationBusy,setNotificationBusy]=useState(false);\n  const [pushBusy,setPushBusy]=useState(false);
+  const [notificationBusy,setNotificationBusy]=useState(false);
+  const [pushBusy,setPushBusy]=useState(false);
   const [notificationMessage,setNotificationMessage]=useState("");
 
   const load=useCallback(async()=>{
