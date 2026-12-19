@@ -28,3 +28,33 @@
 .resume-live.template-column section:nth-of-type(4){grid-column:1/-1}
 @media(max-width:700px){.resume-live.template-vertex .live-header{margin:-30px -25px 24px}.resume-live.template-column{grid-template-columns:1fr}.resume-live.template-column .live-header,.resume-live.template-column section{grid-column:1!important}}
 @media print{.resume-live.template-vertex .live-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Resume editor workflow polish */
+.button-outline{background:#fff;color:#43534b;border:1px solid #dce5df}
+.button-danger{background:#a83d3d;color:#fff}
+.editor-section-title{display:flex;align-items:center;gap:10px;padding-top:8px;margin-top:3px;border-top:1px solid #edf1ee;color:#94a29a;font-size:8px;letter-spacing:.12em}
+.editor-section-title b{color:#506159;font-size:9px;letter-spacing:.1em}
+.field-count{font-size:8px;color:#9aa69f;text-align:right;margin-top:-10px}
+.editor-bottom-actions{display:grid;gap:10px;margin-top:4px}
+.delete-resume{border:0;background:transparent;color:#a34a4a;font-size:9px;padding:7px}
+.delete-resume:hover{text-decoration:underline}
+.preview-empty{margin:90px auto 0;max-width:270px;text-align:center;color:#89968f}
+.preview-empty span{display:grid;place-items:center;margin:0 auto 13px;width:35px;height:35px;border-radius:50%;background:#eaf4f0;color:var(--accent);font-size:16px}
+.preview-empty b{font-family:var(--serif);font-size:17px;font-weight:500;color:#46564e}
+.preview-empty p{font-size:9px;line-height:1.7}
+.resume-footer-mark{margin-top:45px;padding-top:10px;border-top:1px solid #edf0ed;font-size:6px;letter-spacing:.17em;color:#a2ada6}
+.modal-backdrop{position:fixed;inset:0;background:#14231f80;display:grid;place-items:center;padding:20px;z-index:50}
+.confirm-modal{width:min(100%,390px);background:white;border-radius:10px;padding:25px;box-shadow:0 20px 70px #0003}
+.confirm-modal h3{font-family:var(--serif);font-size:23px;font-weight:500;margin:0 0 8px}
+.confirm-modal p{font-size:11px;line-height:1.7;color:#7c8982;margin:0 0 20px}
+.confirm-modal>div{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.confirm-modal .button{font-size:10px;padding:10px 12px}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .builder-top,.editor-panel,.preview-toolbar,.modal-backdrop{display:none!important}
+  .builder-layout{display:block!important;min-height:0!important}
+  .preview-panel{padding:0!important;overflow:visible!important}
+  .resume-live{box-shadow:none!important;width:210mm!important;min-height:297mm!important;margin:0!important;padding:18mm 19mm!important;break-after:avoid}
+  .resume-footer-mark{position:relative}
+}
