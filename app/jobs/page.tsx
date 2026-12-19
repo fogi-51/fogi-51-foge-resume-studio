@@ -112,6 +112,10 @@ export default function JobsPage() {
       <div className="side-label side-gap">CAREER TOOLS</div>
       <Link className="side-link active" href="/jobs"><span>⌕</span> Job tracker</Link>
       <Link className="side-link" href="/interview"><span>✳</span> Interview prep</Link>
+      <Link className="side-link" href="/career"><span>◎</span> Career goals</Link>
+      <Link className="side-link" href="/cover-letters"><span>▤</span> Cover letters</Link>
+      <Link className="side-link" href="/ats"><span>⌁</span> ATS analyzer</Link>
+      <Link className="side-link" href="/ai-writer"><span>✧</span> AI writer</Link>
       <div className="sidebar-bottom"><div className="help-card"><b>Keep every opportunity moving.</b><p>Track the next action, not just the application.</p><Link href="/interview">Prepare for interviews ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div></div></div>
     </aside>
     <main className="dashboard-main">
