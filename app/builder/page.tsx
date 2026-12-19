@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/client";
+import { getVisibleLocalResumes } from "@/lib/resume-sync";
 
 type FormData = {
   name: string; title: string; email: string; phone: string; location: string;
@@ -13,7 +14,7 @@ type FormData = {
 };
 type ResumeRecord = {
   id: string; name: string; role: string; updated: string; template: string; data: FormData;
-  sectionOrder?: string[]; hiddenSections?: string[];
+  sectionOrder?: string[]; hiddenSections?: string[]; ownerId?: string | null;
 };
 const SECTION_ORDER = ["summary", "experience", "education", "skills"];
 const SECTION_LABELS: Record<string, string> = { summary: "Profile", experience: "Experience", education: "Education", skills: "Skills" };
@@ -52,10 +53,12 @@ function BuilderContent() {
       setResumeId(id);
       setTemplate(params.get("template") || "atlas");
       let loaded = false;
+      let resolvedUserId: string | null = null;
       try {
         const supabase = createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
         if (authError) throw authError;
+        resolvedUserId = user?.id || null;
         if (user) {
           setUserId(user.id);
           if (id) {
@@ -85,7 +88,7 @@ function BuilderContent() {
       }
       if (!loaded && active) {
         if (id) {
-          const existing = readResumes().find(item => item.id === id);
+          const existing = getVisibleLocalResumes(readResumes(), resolvedUserId).find(item => item.id === id);
           if (existing?.data) {
             const saved = existing.data as FormData;
             setForm({
@@ -128,7 +131,8 @@ function BuilderContent() {
             template,
             data: form,
             sectionOrder,
-            hiddenSections
+            hiddenSections,
+            ownerId: userId,
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify([current, ...all.filter(item => item.id !== id)]));
           if (userId) {
