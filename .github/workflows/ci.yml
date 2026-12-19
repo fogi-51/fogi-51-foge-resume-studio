@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: resume-studio-ci-${{ github.ref }}
+  group: resume-studio-ci-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
