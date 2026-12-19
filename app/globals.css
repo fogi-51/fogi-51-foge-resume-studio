@@ -227,3 +227,29 @@
 .jobs-empty{min-height:200px;padding:25px 12px}
 @media(max-width:1050px){.jobs-layout{grid-template-columns:1fr}.jobs-form-card{order:1}.jobs-list-panel{order:2}}
 @media(max-width:700px){.jobs-content .jobs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs-form-card,.jobs-list-panel{padding:15px}.jobs-filters{grid-template-columns:1fr}.job-card-meta,.job-card-notes,.job-card-actions{margin-left:0}.job-card-top{align-items:flex-start}.job-stage{margin-left:auto}}
+
+
+/* Interview preparation */
+.interview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.interview-grid{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.45fr);gap:20px;align-items:start;margin-top:25px}
+.interview-right{display:grid;gap:16px;min-width:0}
+.starter-questions{border-top:1px solid #edf1ed;margin-top:22px;padding-top:18px}
+.starter-questions h3{font-size:14px;margin:7px 0 12px}
+.starter-questions button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;border-bottom:1px solid #f0f3f0;background:none;padding:10px 0;color:#69776e;font-size:9px;line-height:1.5}
+.starter-questions button span{color:#26796c;font-size:15px;flex:none}
+.interview-session-list,.answer-list{display:grid;gap:9px;margin-top:14px}
+.interview-session-card,.answer-card{border:1px solid #e7ede8;border-radius:7px;padding:13px}
+.interview-session-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.interview-session-top>div{display:grid;gap:4px}
+.interview-session-top b,.answer-card>b{font-size:10px;color:#28372f}
+.interview-session-top span:not(.job-stage),.answer-card>span{font-size:9px;color:#8b978f}
+.session-in_progress{background:#edf3fb;color:#4e6d99}
+.session-completed{background:#eaf5ef;color:#287355}
+.interview-session-card>p{font-size:9px;color:#75837a;line-height:1.6;margin:10px 0 0}
+.interview-session-card .interview-notes{white-space:pre-wrap}
+.answer-form{padding-bottom:16px;border-bottom:1px solid #edf1ed}
+.answer-card>b{display:block;line-height:1.5}
+.answer-card>span{display:block;margin-top:5px}
+.answer-card>p{font-size:9px;color:#69776e;line-height:1.7;white-space:pre-wrap;margin:10px 0}
+@media(max-width:1050px){.interview-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.interview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
