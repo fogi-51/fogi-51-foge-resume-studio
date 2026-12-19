@@ -2,15 +2,20 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const protectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder");
+  const loginPath = pathname === "/login";
+  if (!protectedPath && !loginPath) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    if (request.nextUrl.pathname.startsWith("/dashboard") || request.nextUrl.pathname.startsWith("/builder")) {
+    if (protectedPath) {
       const login = request.nextUrl.clone();
       login.pathname = "/login";
-      login.searchParams.set("next", request.nextUrl.pathname);
+      login.searchParams.set("next", pathname);
       return NextResponse.redirect(login);
     }
     return response;
@@ -30,14 +35,11 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  const protectedPath = request.nextUrl.pathname.startsWith("/dashboard") || request.nextUrl.pathname.startsWith("/builder");
-  const loginPath = request.nextUrl.pathname === "/login";
-  if (!protectedPath && !loginPath) return response;
 
   if (!user && protectedPath) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.searchParams.set("next", request.nextUrl.pathname);
+    login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
   }
 
