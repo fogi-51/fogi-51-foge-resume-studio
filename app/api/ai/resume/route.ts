@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { extractAIOutput } from "@/lib/ai-gateway";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
@@ -76,11 +77,15 @@ export async function POST(request: Request) {
     if (!upstream.ok) {
       return NextResponse.json({ error: upstream.status === 401 || upstream.status === 403 ? "The AI gateway rejected its server credential. Check the server-side AI_API_KEY configuration." : "The AI gateway is temporarily unavailable. Try again later." }, { status: 502 });
     }
-    const result = await upstream.json() as { choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }> };
-    const content = result.choices?.[0]?.message?.content;
-    const output = typeof content === "string" ? content : Array.isArray(content) ? content.map(part => part.text || "").join("\n") : "";
-    if (!output.trim()) return NextResponse.json({ error: "The AI gateway returned an empty response. Try again." }, { status: 502 });
-    return NextResponse.json({ output: output.trim(), model });
+    let gatewayPayload: unknown;
+    try {
+      gatewayPayload = await upstream.json();
+    } catch {
+      return NextResponse.json({ error: "The AI gateway returned an invalid response. Try again later." }, { status: 502 });
+    }
+    const output = extractAIOutput(gatewayPayload);
+    if (!output) return NextResponse.json({ error: "The AI gateway returned an empty response. Try again." }, { status: 502 });
+    return NextResponse.json({ output, model });
   } catch (error) {
     const message = error instanceof Error && error.name === "TimeoutError" ? "The AI request timed out. Try a shorter input." : "Could not complete the AI request. Try again later.";
     return NextResponse.json({ error: message }, { status: 500 });
