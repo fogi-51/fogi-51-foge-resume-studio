@@ -92,7 +92,7 @@ export default function CareerPage() {
     <aside className="sidebar">
       <Link href="/" className="brand side-brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> STUDIO</span></span></Link>
       <div className="side-label">WORKSPACE</div><Link className="side-link" href="/dashboard"><span>▦</span> Overview</Link><Link className="side-link" href="/templates"><span>▤</span> Resume templates</Link><Link className="side-link" href="/builder"><span>✎</span> Resume builder</Link>
-      <div className="side-label side-gap">CAREER TOOLS</div><Link className="side-link" href="/jobs"><span>⌕</span> Job tracker</Link><Link className="side-link" href="/interview"><span>✳</span> Interview prep</Link><Link className="side-link active" href="/career"><span>◎</span> Career goals</Link>
+      <div className="side-label side-gap">CAREER TOOLS</div><Link className="side-link" href="/jobs"><span>⌕</span> Job tracker</Link><Link className="side-link" href="/interview"><span>✳</span> Interview prep</Link><Link className="side-link active" href="/career"><span>◎</span> Career goals</Link><Link className="side-link" href="/cover-letters"><span>▤</span> Cover letters</Link><Link className="side-link" href="/ats"><span>⌁</span> ATS analyzer</Link><Link className="side-link" href="/ai-writer"><span>✧</span> AI writer</Link>
       <div className="sidebar-bottom"><div className="help-card"><b>Small steps. Real momentum.</b><p>Turn career plans into trackable actions.</p><Link href="/jobs">View job pipeline ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div></div></div>
     </aside>
     <main className="dashboard-main">
