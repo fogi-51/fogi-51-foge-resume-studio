@@ -37,13 +37,13 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in you
 - Resume library search, duplicate and delete actions
 - Browser print-to-PDF workflow
 - Database migration with per-user RLS for resume records
-- CI checks for TypeScript and production build
+- CI checks for ESLint, production dependency audit, TypeScript and production build
 
-**Important limitations:** Cloud sync requires the configured Supabase Auth email flow and the Vercel environment variables. Existing browser-only drafts remain local until opened and saved while signed in. The export action uses the browser print dialog; dedicated PDF generation and automated visual/export testing remain future quality gates. AI writing, ATS analysis and career modules are not yet implemented.
+**Important limitations:** Cloud sync requires the configured Supabase Auth email flow and the Vercel environment variables. Existing browser-only drafts remain local until opened and saved while signed in. The export action uses the browser print dialog; dedicated PDF generation and automated visual/export testing remain future quality gates. AI writing, ATS analysis and career modules are not yet implemented. The Auth security advisor still flags leaked-password protection as disabled; this setting must be enabled in the Supabase Auth dashboard before public account registration is treated as fully production-hardened.
 
 ## Database
 
-The Supabase migration for the resume store is in `supabase/migrations/0007_resume_builder.sql`. It creates an account-owned `public.resumes` table, enables RLS, and grants access only to authenticated users whose `auth.uid()` matches the row owner.
+The Supabase migrations are in `supabase/migrations/`. Migration `0007_resume_builder.sql` creates the account-owned `public.resumes` table with RLS. Migration `0008_lock_down_public_table_grants.sql` removes excessive table privileges from `anon` and limits authenticated access to CRUD on the 14 user-owned workspace tables. All 14 public tables were verified to have RLS enabled.
 
 ## Release safety
 
