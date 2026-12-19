@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
+import { createClient } from "@/lib/supabase/client";
 
 type FormData = {
   name: string; title: string; email: string; phone: string; location: string;
@@ -40,30 +41,72 @@ function BuilderContent() {
   const [showDelete, setShowDelete] = useState(false);
   const [sectionOrder, setSectionOrder] = useState<string[]>(SECTION_ORDER);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    const id = params.get("id");
-    setResumeId(id);
-    setTemplate(params.get("template") || "atlas");
-    if (id) {
-      const existing = readResumes().find(item => item.id === id);
-      if (existing?.data) {
-        const saved = existing.data as FormData;
-        setForm({
-          ...blank,
-          ...saved,
-          experienceEntries: saved.experienceEntries?.length ? saved.experienceEntries : (saved.experience ? [saved.experience] : [""]),
-          educationEntries: saved.educationEntries?.length ? saved.educationEntries : (saved.education ? [saved.education] : [""])
-        });
-        setSectionOrder(Array.isArray(existing.sectionOrder) ? [...SECTION_ORDER.filter(key => existing.sectionOrder!.includes(key)), ...SECTION_ORDER.filter(key => !existing.sectionOrder!.includes(key))] : SECTION_ORDER);
-        setHiddenSections(Array.isArray(existing.hiddenSections) ? existing.hiddenSections.filter(key => SECTION_ORDER.includes(key)) : []);
-      } else { setForm(blank); setSectionOrder(SECTION_ORDER); setHiddenSections([]); }
-    } else {
-      setForm(blank);
-      setSectionOrder(SECTION_ORDER);
-      setHiddenSections([]);
-    }
-    setHydrated(true);
+    let active = true;
+    const loadResume = async () => {
+      setHydrated(false);
+      const id = params.get("id");
+      setResumeId(id);
+      setTemplate(params.get("template") || "atlas");
+      let loaded = false;
+      try {
+        const supabase = createClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (user) {
+          setUserId(user.id);
+          if (id) {
+            const { data, error } = await supabase.from("resumes")
+              .select("id,name,target_role,template,data,section_order,hidden_sections")
+              .eq("id", id).eq("user_id", user.id).maybeSingle();
+            if (error) throw error;
+            if (data) {
+              const saved = (data.data || {}) as Partial<FormData>;
+              if (active) {
+                setForm({
+                  ...blank, ...saved,
+                  experienceEntries: saved.experienceEntries?.length ? saved.experienceEntries : (saved.experience ? [saved.experience] : [""]),
+                  educationEntries: saved.educationEntries?.length ? saved.educationEntries : (saved.education ? [saved.education] : [""])
+                });
+                setTemplate(data.template || "atlas");
+                const order = Array.isArray(data.section_order) ? data.section_order as string[] : SECTION_ORDER;
+                setSectionOrder([...SECTION_ORDER.filter(key => order.includes(key)), ...SECTION_ORDER.filter(key => !order.includes(key))]);
+                setHiddenSections(Array.isArray(data.hidden_sections) ? (data.hidden_sections as string[]).filter(key => SECTION_ORDER.includes(key)) : []);
+              }
+              loaded = true;
+            }
+          }
+        }
+      } catch {
+        setSaveState("Cloud connection unavailable");
+      }
+      if (!loaded && active) {
+        if (id) {
+          const existing = readResumes().find(item => item.id === id);
+          if (existing?.data) {
+            const saved = existing.data as FormData;
+            setForm({
+              ...blank, ...saved,
+              experienceEntries: saved.experienceEntries?.length ? saved.experienceEntries : (saved.experience ? [saved.experience] : [""]),
+              educationEntries: saved.educationEntries?.length ? saved.educationEntries : (saved.education ? [saved.education] : [""])
+            });
+            setTemplate(existing.template || params.get("template") || "atlas");
+            const order = existing.sectionOrder || SECTION_ORDER;
+            setSectionOrder([...SECTION_ORDER.filter(key => order.includes(key)), ...SECTION_ORDER.filter(key => !order.includes(key))]);
+            setHiddenSections(existing.hiddenSections || []);
+          } else {
+            setForm(blank); setSectionOrder(SECTION_ORDER); setHiddenSections([]);
+          }
+        } else {
+          setForm(blank); setSectionOrder(SECTION_ORDER); setHiddenSections([]);
+        }
+      }
+      if (active) setHydrated(true);
+    };
+    void loadResume();
+    return () => { active = false; };
   }, [params]);
 
   useEffect(() => {
@@ -72,31 +115,42 @@ function BuilderContent() {
     if (!hasContent) return;
     setSaveState("Saving…");
     const timeout = window.setTimeout(() => {
-      try {
-        const id = resumeId || crypto.randomUUID();
-        const all = readResumes();
-        const current: ResumeRecord = {
-          id,
-          name: (form.name.trim() || "Untitled resume") + (form.name.trim() ? " · Resume" : ""),
-          role: form.title.trim() || "Add your target role",
-          updated: new Date().toLocaleString(),
-          template,
-          data: form,
-          sectionOrder,
-          hiddenSections
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([current, ...all.filter(item => item.id !== id)]));
-        if (!resumeId) {
-          setResumeId(id);
-          router.replace("/builder?id=" + id + "&template=" + template, { scroll: false });
+      void (async () => {
+        try {
+          const id = resumeId || crypto.randomUUID();
+          const all = readResumes();
+          const current: ResumeRecord = {
+            id,
+            name: (form.name.trim() || "Untitled resume") + (form.name.trim() ? " · Resume" : ""),
+            role: form.title.trim() || "Add your target role",
+            updated: new Date().toLocaleString(),
+            template,
+            data: form,
+            sectionOrder,
+            hiddenSections
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([current, ...all.filter(item => item.id !== id)]));
+          if (userId) {
+            const supabase = createClient();
+            const { error } = await supabase.from("resumes").upsert({
+              id, user_id: userId, name: current.name, target_role: current.role,
+              template, data: form, section_order: sectionOrder, hidden_sections: hiddenSections,
+              updated_at: new Date().toISOString()
+            }, { onConflict: "id" });
+            if (error) throw error;
+          }
+          if (!resumeId) {
+            setResumeId(id);
+            router.replace("/builder?id=" + id + "&template=" + template, { scroll: false });
+          }
+          setSaveState(userId ? "Synced to your account" : "Saved on this device");
+        } catch {
+          setSaveState("Save failed. Your local draft is still available.");
         }
-        setSaveState("Saved on this device");
-      } catch {
-        setSaveState("Could not save. Check browser storage.");
-      }
+      })();
     }, 650);
     return () => window.clearTimeout(timeout);
-  }, [form, template, hydrated, resumeId, router, sectionOrder, hiddenSections]);
+  }, [form, template, hydrated, resumeId, router, sectionOrder, hiddenSections, userId]);
 
   const active = useMemo(() => templates.find(item => item.id === template) || templates[0], [template]);
   const update = (key: keyof FormData, value: string) => setForm(current => ({ ...current, [key]: value }));
@@ -108,10 +162,11 @@ function BuilderContent() {
     setForm(current => { const remaining = current[key].filter((_, i) => i !== index); return { ...current, [key]: remaining.length ? remaining : [""] }; });
   const moveSection = (key: string, direction: -1 | 1) => setSectionOrder(current => { const from = current.indexOf(key); const to = from + direction; if (from < 0 || to < 0 || to >= current.length) return current; const next = [...current]; [next[from], next[to]] = [next[to], next[from]]; return next; });
   const toggleSection = (key: string) => setHiddenSections(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key]);
-  const removeResume = () => {
+  const removeResume = async () => {
     if (!resumeId) { router.push("/dashboard"); return; }
     const remaining = readResumes().filter(item => item.id !== resumeId);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+    if (userId) { try { const supabase = createClient(); await supabase.from("resumes").delete().eq("id", resumeId).eq("user_id", userId); } catch { /* Local copy is still removed. */ } }
     router.push("/dashboard");
   };
   const sections = [
