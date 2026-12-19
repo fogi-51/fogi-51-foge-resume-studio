@@ -269,3 +269,14 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - Vercel Preview: daily deployment API quota previously returned 402; wait for quota reset, deploy current feature SHA, then run protected live smoke tests.
 - Real Auth email lifecycle: requires live email inbox access and an authorized Preview origin.
 - Notification delivery: requires applying the reviewed additive migration and configuring provider credentials privately in Vercel.
+
+
+## Live operations update — 2026-12-19
+- [x] Applied Supabase migration `0012_notification_delivery` to project `wpxuyhuykqkxwxmsyzrb`; verified migration history and all three RLS-enabled tables.
+- [x] Deployed Supabase Edge Function `dispatch-push`; status ACTIVE.
+- [x] Created a Vercel Preview deployment for SHA `c2e338ff88668601d6cb877f92987172b3d24472`; it reached READY but is not the current feature branch head.
+- [ ] Latest feature SHA Preview is blocked by Vercel 402 daily deployment API quota (retry after 24 hours).
+- [ ] Vercel project currently has no Resend API key, verified sender, service-role key or cron secret configured.
+- [ ] Supabase Edge Function still needs VAPID and matching cron secret configuration.
+- [ ] Real signup/recovery email verification blocked because no test mailbox is connected/confirmed.
+- [ ] Full PDF visual and screen-reader QA remains outstanding; current CI has automated PDF generation/page-count and semantic/keyboard smoke checks only.
