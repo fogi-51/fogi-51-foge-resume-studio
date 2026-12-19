@@ -97,3 +97,19 @@ test("print mode removes editing controls and keeps the A4 resume canvas", async
   expect(width).toBeGreaterThan(793);
   expect(width).toBeLessThan(795);
 });
+
+test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }) => {
+  await page.goto("/builder");
+  await page.getByLabel("Full name").fill("FOGE PDF Export Verification");
+  await page.getByLabel("Professional title").fill("Resume Export Test");
+  await page.getByLabel("Professional summary").fill(
+    "This automated check verifies that the live resume preview can be rendered as a real A4 PDF document."
+  );
+
+  await expect(page.locator(".resume-live .live-header h1")).toHaveText("FOGE PDF Export Verification");
+  const pdf = await page.pdf({ format: "A4", printBackground: true });
+  expect(pdf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+  expect(pdf.byteLength).toBeGreaterThan(5_000);
+  expect(pdf.includes(Buffer.from("FOGE PDF Export Verification"))).toBe(true);
+});
+
