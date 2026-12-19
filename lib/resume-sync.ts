@@ -47,3 +47,13 @@ export function mergeCloudAndLocalResumes<T extends { id: string }>(cloud: T[], 
 export function getVisibleLocalResumes<T extends { ownerId?: string | null }>(drafts: T[], userId: string | null): T[] {
   return drafts.filter((draft) => userId ? draft.ownerId === userId : draft.ownerId == null);
 }
+
+/** Update one local draft without discarding drafts belonging to other accounts. */
+export function upsertLocalResume<T extends { id: string }>(drafts: T[], next: T): T[] {
+  return [next, ...drafts.filter((draft) => draft.id !== next.id)];
+}
+
+/** Remove one local draft while preserving every other account's records. */
+export function removeLocalResume<T extends { id: string }>(drafts: T[], id: string): T[] {
+  return drafts.filter((draft) => draft.id !== id);
+}
