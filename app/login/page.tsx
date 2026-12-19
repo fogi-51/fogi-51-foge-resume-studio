@@ -29,8 +29,9 @@ function LoginForm() {
       } else if (mode === "signin") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
-        const next = params.get("next");
-        window.location.assign(next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+        const requestedNext = params.get("next");
+        const destination = requestedNext ? new URL(requestedNext, window.location.origin) : new URL("/dashboard", window.location.origin);
+        window.location.assign(destination.origin === window.location.origin ? destination.href : "/dashboard");
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
           email,
