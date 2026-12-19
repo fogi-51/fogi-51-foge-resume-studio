@@ -1,77 +1,219 @@
-# FOGE Resume Studio — Delivery Roadmap
+# FOGE Resume Studio — Production QA Audit & Delivery Roadmap
+
+**Audit date:** 2026-12-19  
+**Repository:** `fogi-51/fogi-51-foge-resume-studio`  
+**Development branch:** `feat/foge-resume-studio-foundation`  
+**Audited commit:** `e77f95fab49003d366e2e2c11cfe92a610afba85`
 
 ## Product scope
 
-Option C: deliver a focused Resume Studio first, then expand it into a connected career platform.
+Deliver a focused Resume Studio first, with architecture that can later expand into a connected Career Platform. Preserve existing work and keep all current development isolated from `main`.
 
-## Delivery status
+## 1. Current verified test results
 
-### 0. Repository foundation and preservation — complete
-- Original `main` branch remains untouched.
-- Development is isolated on `feat/foge-resume-studio-foundation`.
-- Architecture, migrations and delivery gates are documented.
+### GitHub Actions — Run #158
 
-### 1. Product foundation — complete
-- Responsive FOGE design system and reusable workspace layout.
-- Landing page, navigation, empty states and responsive styles.
+- **Result:** success
+- **Commit:** `e77f95fab49003d366e2e2c11cfe92a610afba85`
+- ESLint: passed
+- Production dependency audit (`npm audit --omit=dev --audit-level=high`): passed
+- TypeScript validation: passed
+- Next.js production build: passed
+- Playwright: 94 test cases scheduled across desktop Chromium and mobile Chromium; **93 passed, 1 skipped**.
+- The skipped case is the desktop copy of a mobile-only navigation test; that test passed in the mobile Chromium project.
 
-### 2. Dashboard — complete
-- Resume list, create, search, duplicate and delete flows.
-- Account-aware workspace status and sign-out.
+Run: https://github.com/fogi-51/fogi-51-foge-resume-studio/actions/runs/50491247703
 
-### 3. Template library — implemented
-- Six distinct resume templates and category filters.
-- Live template previews and selection.
-- Visual review across real browsers and devices remains a release gate.
+### What the current browser suite actually verifies
 
-### 4. Resume builder — core implemented
-- Structured profile, experience, education and skills.
-- Repeatable experience and education entries.
-- Reorderable and hideable sections.
-- Local autosave, Supabase cloud sync and live A4 preview.
-- Browser print-to-PDF is available; dedicated PDF generation and cross-browser export validation remain open.
+- Homepage primary heading and navigation.
+- Mobile navigation expanded/collapsed state.
+- Six template cards and category filtering.
+- Unauthenticated dashboard redirect.
+- Guest resume builder live preview.
+- Repeatable work-experience entry.
+- Local autosave, reload restoration and malformed-localStorage recovery.
+- Resume section hide/show behavior.
+- Six template preview variants.
+- A4 print layout and valid non-empty PDF output.
+- Login, account-creation and password-reset screen modes (UI state only).
+- ATS scoring helper edge cases.
+- AI request validation and AI gateway parsing/completion helper behavior.
+- Local/cloud resume mapping and account-tagged local-draft isolation helpers.
 
-### 5. AI resume intelligence — integration prepared
-- FOGE AI Writer UI and authenticated server endpoint.
-- Summary, experience, skills and cover-letter writing tasks.
-- FreeLLMAPI gateway uses automatic model routing.
-- Per-account daily quota is enforced server-side.
-- Generation is gated until the server-only `AI_API_KEY` is configured in Vercel; no API secret is committed or exposed to the browser.
+**Important test boundary:** CI builds the production bundle, but Playwright currently starts the app with `next dev`. The browser suite therefore does not yet exercise the built bundle through `next start`. Passing CI is a strong code-level signal, not proof that every production user journey works.
 
-### 6. ATS and job matching — first release implemented
-- Rule-based keyword coverage, section, length and measurable-evidence analysis.
-- Explainable score and recommendations.
-- This is a match estimate, not a third-party ATS score or hiring guarantee.
-- Automated job-description ingestion and deeper matching remain future work.
+## 2. Database and security audit findings
 
-### 7. Export and document management — partial
-- Resume drafts, duplicate/delete and cover-letter library.
-- Browser print workflow.
-- Dedicated PDF generation, version history and browser print validation remain open.
+### Supabase
 
-### 8. Career platform expansion — first modules implemented
-- Job application tracker with stages, follow-ups and notes.
-- Interview planner and reusable answer bank.
-- Career milestones, progress and in-app reminders.
-- Email, push and background reminder notifications are not enabled.
+- 15 public tables were found; RLS is enabled on all 15.
+- 14 user-owned workspace tables have an `ALL` policy that checks `auth.uid() = user_id` for both row visibility and writes.
+- The `ai_usage` table has RLS enabled, no client-facing policy, and no direct `anon` or `authenticated` table grants. This is intentional; quota access goes through the controlled RPC.
+- No `anon` table grants were found on the public workspace tables.
+- The `career-documents` Storage bucket is private and has owner-folder scoped SELECT, INSERT, UPDATE and DELETE policies.
+- The `resumes.updated_at` trigger migration is recorded in the live database; the trigger and security invariant checks were verified.
+- The existing `security_invariants.sql` checks completed without exceptions.
 
-### 9. Production readiness — in progress
-- Supabase Auth sign-in, sign-up, password recovery and protected workspace routes.
-- Account-owned resume storage with Row Level Security.
-- Public table grants hardened; anon table access removed.
-- Private AI usage table and server-side daily quota.
-- Security-definer quota implementation isolated in a non-exposed schema; public RPC wrapper uses invoker rights.
-- Supabase security advisor no longer flags the authenticated SECURITY DEFINER function; authenticated quota RPC smoke test passed.
-- Security-definer quota implementation isolated in a non-exposed schema; public RPC wrapper uses invoker rights.
-- Supabase security advisor no longer flags the authenticated SECURITY DEFINER function.
-- CI enforces ESLint, production dependency audit, TypeScript and production build.
-- Preview deployment is built from the feature branch.
-- Remaining release gates: configure Supabase Auth redirect allowlist, enable leaked-password protection, add the FreeLLMAPI server key, verify authenticated flows and CRUD in the protected preview, perform mobile/accessibility/performance QA, and approve production promotion.
+### Remaining database/security verification
 
-## Non-negotiable quality gates
+- Real two-account isolation tests have not yet been run against authenticated sessions. Policy definitions look correct, but this is not a substitute for proving that Account A cannot read or mutate Account B's rows and files.
+- Supabase currently reports **Leaked Password Protection Disabled** as a security warning. Enable it before public registration.
+- Six indexes are currently reported as unused informational findings. Review query plans and real usage before deciding whether to retain or remove them; do not drop them just to silence the advisor.
+
+## 3. Deployment and branch status
+
+- The feature branch currently points to `e77f95fab49003d366e2e2c11cfe92a610afba85`.
+- `main` remains at `631029f37c2ca06e4b075075d91743cc101ce395`; it has not been updated.
+- No pull request is currently open.
+- Vercel deployment inspection returned **403 Forbidden**. The current preview URL, deployment state and live runtime could not be verified during this audit.
+- Do not treat a previous roadmap note saying a preview exists as current deployment evidence until Vercel access is restored and the deployment is inspected.
+- Production promotion and merge remain blocked pending explicit release approval.
+
+## 4. Product areas that still need real end-to-end coverage
+
+The repository contains these routes/modules: Dashboard, Resume Builder, Templates, Login/Reset Password, AI Writer, ATS, Cover Letters, Jobs, Interview and Career.
+
+Current E2E coverage is concentrated on public pages, guest builder flows and utility/helper functions. The following authenticated workflows are not yet proven end-to-end:
+
+1. Real sign-up, email verification, sign-in, sign-out, session refresh and password recovery through Supabase.
+2. Dashboard create/search/duplicate/delete using a real authenticated account and cloud persistence.
+3. Resume cloud create/read/update/delete, conflict handling and local-to-cloud migration.
+4. Jobs tracker create/edit/stage-change/follow-up/delete and reload persistence.
+5. Interview planner and answer-bank CRUD.
+6. Career profile, milestones, reminders and settings persistence.
+7. Cover-letter create/edit/delete and private document upload/download/delete.
+8. ATS page form submission, result rendering, validation and empty/error states.
+9. AI Writer UI-to-API integration, daily quota behavior, unavailable-key state and real gateway response.
+10. Reset-password token flow and protected-route behavior with real auth cookies.
+11. Error, loading and not-found boundaries under real failures.
+
+## 5. Step-by-step completion roadmap
+
+### Phase 0 — Audit baseline and preservation — complete
+
+- [x] Inspect repository structure and current delivery roadmap.
+- [x] Verify the latest CI run and inspect the Playwright result summary.
+- [x] Inspect live Supabase RLS policies, grants and Storage policies.
+- [x] Confirm the feature branch and that `main` is unchanged.
+- [x] Record current limitations and release blockers.
+
+### Phase 1 — Restore preview deployment visibility — blocked
+
+- [ ] Restore authorized Vercel project/deployment access.
+- [ ] Inspect the linked Git repository, production branch and preview settings.
+- [ ] Verify the latest feature-branch Preview deployment and its build logs.
+- [ ] Confirm the preview is protected and does not target production.
+- [ ] Run route-by-route smoke tests against the actual deployed preview.
+
+**Exit gate:** a verified preview URL, deployment commit SHA and successful live smoke-test report. Do not infer deployment success from GitHub CI.
+
+### Phase 2 — Authentication and account lifecycle
+
+- [ ] Configure Supabase Auth redirect allowlist for the verified preview origin and final production origin.
+- [ ] Enable leaked-password protection.
+- [ ] Add automated tests for sign-up, verification, sign-in, sign-out, session refresh, reset email and reset-token completion.
+- [ ] Verify protected routes redirect correctly and preserve safe same-origin return paths.
+- [ ] Verify expired, missing and invalid sessions fail safely.
+
+**Exit gate:** complete authenticated lifecycle tested in the preview without exposing credentials or relying on UI-only mocks.
+
+### Phase 3 — Cloud data integrity and tenant isolation
+
+- [ ] Add authenticated integration tests for CRUD on all user-owned workspace tables.
+- [ ] Use two isolated test accounts to prove cross-account SELECT/INSERT/UPDATE/DELETE isolation.
+- [ ] Verify the private Storage bucket rejects cross-account file reads, writes and deletes.
+- [ ] Test local guest draft migration into the correct signed-in account.
+- [ ] Test cloud/local conflict resolution, retries and offline recovery.
+- [ ] Verify AI quota cannot be read or changed directly by client roles.
+
+**Exit gate:** two-account isolation and cloud persistence pass against the real Supabase project or a production-equivalent test project.
+
+### Phase 4 — Complete module-level UI journeys
+
+- [ ] Dashboard: create, search, duplicate, rename, delete, empty and error states.
+- [ ] Resume Builder: all fields, repeatable sections, ordering, visibility, validation and save recovery.
+- [ ] Cover Letters: editor, persistence, deletion and document handling.
+- [ ] Jobs: create, edit, stage changes, follow-up dates and persistence.
+- [ ] Interview: session planner and reusable answer-bank CRUD.
+- [ ] Career: profile, milestones, reminders, settings and progress.
+- [ ] ATS: form validation, analysis results, missing keywords and failure states.
+- [ ] AI Writer: each task, output application, retry, quota exhaustion and unavailable gateway.
+- [ ] Add navigation/back-button and direct-route regression tests.
+
+**Exit gate:** every shipped module has at least one complete happy-path E2E test and coverage for its critical failure/empty states.
+
+### Phase 5 — AI and ATS reliability
+
+- [ ] Test the complete authenticated AI API route, not only isolated helper functions.
+- [ ] Verify quota is consumed only for eligible requests and cannot be bypassed by parallel requests.
+- [ ] Verify timeout, upstream errors, malformed output and missing server credential behavior in the UI.
+- [ ] Confirm secrets never appear in client bundles, logs or API responses.
+- [ ] Validate ATS scoring against a curated set of realistic resumes and job descriptions.
+- [ ] Keep ATS wording honest: an explainable estimate, not a hiring guarantee or third-party ATS score.
+
+**Exit gate:** route-level tests, quota concurrency tests and user-facing failure behavior pass.
+
+### Phase 6 — Resume PDF and document quality
+
+- [ ] Test the actual Save as PDF user action and resulting downloaded file.
+- [ ] Validate A4 page dimensions, text extraction, font rendering and background graphics.
+- [ ] Test long resumes across multiple pages, page breaks, orphaned headings, clipped content and empty sections.
+- [ ] Verify all six templates in desktop and mobile print workflows.
+- [ ] Test supported browsers and document upload limits/MIME validation.
+- [ ] Decide and implement a dedicated PDF renderer if browser printing cannot meet the required consistency.
+- [ ] Implement resume version history if it remains part of the first-release scope.
+
+**Exit gate:** representative short, medium and long resumes export cleanly with no missing or clipped content.
+
+### Phase 7 — Responsive, accessibility and browser QA
+
+- [ ] Test 360px, 390px, 768px, 1024px and 1440px viewports.
+- [ ] Test Chrome, Firefox, WebKit/Safari and mobile Safari where available.
+- [ ] Add automated accessibility checks for labels, landmarks, focus order, contrast and keyboard navigation.
+- [ ] Verify dialogs, dropdowns, forms, navigation and error messages with keyboard-only use.
+- [ ] Check touch target sizes, horizontal overflow and sticky/scrolling panels.
+- [ ] Perform a manual screen-reader pass on login, builder and dashboard.
+
+**Exit gate:** no critical accessibility issue, no horizontal overflow in supported viewports and no broken primary workflow in the browser matrix.
+
+### Phase 8 — Production runtime, performance and security hardening
+
+- [ ] Run Playwright against `next start` using the production build.
+- [ ] Add production smoke tests for every public and protected route.
+- [ ] Check Core Web Vitals, bundle size, image/font loading and slow-network behavior.
+- [ ] Review security headers, redirect safety, input handling, rate limits and error logging.
+- [ ] Review dependency advisories for production and development dependencies separately.
+- [ ] Add branch protection and required CI checks to `main`.
+- [ ] Verify backups, migration order, monitoring and rollback procedure.
+- [ ] Decide whether email/push/background reminders are in scope; current reminders are in-app only.
+
+**Exit gate:** production-build browser suite passes, no unresolved critical/high security issue, and rollback is documented.
+
+### Phase 9 — Release candidate and production approval
+
+- [ ] Freeze feature scope and produce a release candidate.
+- [ ] Run the full CI suite and preview smoke suite on the exact release commit.
+- [ ] Review the QA report, known limitations and migration checklist.
+- [ ] Confirm required server-side integrations are configured without sharing secret values in chat or source control.
+- [ ] Obtain explicit approval before merging to `main` or promoting to production.
+- [ ] Deploy, verify health and key flows, and keep a rollback target ready.
+
+**Exit gate:** explicit release approval plus verified production deployment and post-deployment smoke tests.
+
+## 6. Product scope still intentionally partial
+
+- Dedicated server-side PDF generation and resume version history are not complete.
+- Automated job-description ingestion and deeper job matching are future work.
+- Email, push and background reminders are not enabled; reminders are currently in-app.
+- AI generation remains dependent on server-side gateway configuration.
+- ATS output is a rule-based estimate.
+
+## 7. Non-negotiable release rules
 
 - No placeholder controls presented as working features.
-- No secret values committed to Git or exposed to client bundles.
+- No secrets committed to Git or exposed to client bundles.
 - No destructive database changes without a reviewed migration.
 - No production deployment before preview QA and explicit release approval.
-- Every phase ends with a verified build and a concise change log.
+- Every implementation phase ends with a verified build, test evidence and a concise change log.
+- Preserve existing work and keep development on the feature branch until release approval.
