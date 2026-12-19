@@ -1,6 +1,7 @@
 # FOGE Resume Studio — Production QA Audit & Delivery Roadmap
 
 **Audit date:** 2026-12-19  
+**Latest development commit:** `c388c3bb5d6dff74d54dc9524eca85f132a44050`
 **Repository:** `fogi-51/fogi-51-foge-resume-studio`  
 **Development branch:** `feat/foge-resume-studio-foundation`  
 **Audited commit:** `e77f95fab49003d366e2e2c11cfe92a610afba85`
@@ -10,6 +11,12 @@
 Deliver a focused Resume Studio first, with architecture that can later expand into a connected Career Platform. Preserve existing work and keep all current development isolated from `main`.
 
 ## 1. Current verified test results
+
+### GitHub Actions — Run #169 (baseline) and current expanded suite
+
+- Run #169 passed on the previous test revision, including `next start` production-server E2E.
+- The expanded cross-browser/auth/PDF suite is being revalidated after follow-up test-source fixes; do not treat the earlier green run as evidence for the expanded suite.
+- Latest CI status: check the branch Actions page for the commit currently at the top.
 
 ### GitHub Actions — Run #158
 
@@ -41,7 +48,7 @@ Run: https://github.com/fogi-51/fogi-51-foge-resume-studio/actions/runs/50491247
 - AI request validation and AI gateway parsing/completion helper behavior.
 - Local/cloud resume mapping and account-tagged local-draft isolation helpers.
 
-**Important test boundary:** CI builds the production bundle, but Playwright currently starts the app with `next dev`. The browser suite therefore does not yet exercise the built bundle through `next start`. Passing CI is a strong code-level signal, not proof that every production user journey works.
+**Important test boundary:** CI now starts the built app through `next start` when `PLAYWRIGHT_USE_PRODUCTION=1`. Run #169 passed this path. The newly expanded Firefox/WebKit and auth-request test suite still needs its own green CI run.
 
 ## 2. Database and security audit findings
 
@@ -57,8 +64,9 @@ Run: https://github.com/fogi-51/fogi-51-foge-resume-studio/actions/runs/50491247
 
 ### Remaining database/security verification
 
-- Real two-account isolation tests have not yet been run against authenticated sessions. Policy definitions look correct, but this is not a substitute for proving that Account A cannot read or mutate Account B's rows and files.
-- Supabase currently reports **Leaked Password Protection Disabled** as a security warning. Enable it before public registration.
+- A rollback-only two-identity RLS test was executed against the live database: synthetic Account A and Account B auth identities were inserted inside a transaction, each identity could read exactly its own test milestone under the `authenticated` role, and the transaction was rolled back. No test users or rows were retained. The repeatable script is stored at `supabase/tests/rls-tenant-isolation.sql`. This verifies row SELECT isolation on a representative tenant-owned table, not full CRUD/storage isolation across every table.
+- All 14 user-owned tables currently have `ALL` policies with matching `USING` and `WITH CHECK` expressions against `auth.uid() = user_id`.
+- Supabase reports **Leaked Password Protection Disabled**. The linked Supabase organization is on the **Free** plan; Supabase documents leaked-password protection as Pro-plan-and-above. Enabling it therefore requires a paid plan change and explicit billing approval. Do not silently upgrade.
 - Six indexes are currently reported as unused informational findings. Review query plans and real usage before deciding whether to retain or remove them; do not drop them just to silence the advisor.
 
 ## 3. Deployment and branch status
@@ -66,8 +74,9 @@ Run: https://github.com/fogi-51/fogi-51-foge-resume-studio/actions/runs/50491247
 - The feature branch currently points to `e77f95fab49003d366e2e2c11cfe92a610afba85`.
 - `main` remains at `631029f37c2ca06e4b075075d91743cc101ce395`; it has not been updated.
 - No pull request is currently open.
-- Vercel deployment inspection returned **403 Forbidden**. The current preview URL, deployment state and live runtime could not be verified during this audit.
-- Do not treat a previous roadmap note saying a preview exists as current deployment evidence until Vercel access is restored and the deployment is inspected.
+- Vercel project access is now readable. The project has SSO protection enabled for non-custom domains. An older Preview deployment is `READY` but points to commit `1a61c5c`, not the current feature head.
+- A Preview deployment for the current commit could not be created because Vercel returned **402 `api-deployments-free-per-day`**, with a 24-hour retry window. The current Preview is therefore not deployed.
+- Direct browser access to the existing protected Preview could not be verified through the available browser path. Do not claim live route smoke tests passed.
 - Production promotion and merge remain blocked pending explicit release approval.
 
 ## 4. Product areas that still need real end-to-end coverage
@@ -98,21 +107,23 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [x] Confirm the feature branch and that `main` is unchanged.
 - [x] Record current limitations and release blockers.
 
-### Phase 1 — Restore preview deployment visibility — blocked
+### Phase 1 — Restore preview deployment visibility — partially complete / blocked
 
-- [ ] Restore authorized Vercel project/deployment access.
-- [ ] Inspect the linked Git repository, production branch and preview settings.
-- [ ] Verify the latest feature-branch Preview deployment and its build logs.
-- [ ] Confirm the preview is protected and does not target production.
-- [ ] Run route-by-route smoke tests against the actual deployed preview.
+- [x] Restore read access to Vercel project and deployment metadata.
+- [x] Inspect the linked Git repository and preview protection settings.
+- [ ] Deploy the current feature SHA to Preview (blocked by Vercel daily deployment API quota).
+- [ ] Obtain authorized browser access to the protected Preview and run route-by-route smoke tests.
+- [x] Confirm the existing deployment is Preview, not Production; project SSO protection is enabled for non-custom domains.
 
 **Exit gate:** a verified preview URL, deployment commit SHA and successful live smoke-test report. Do not infer deployment success from GitHub CI.
 
 ### Phase 2 — Authentication and account lifecycle
 
 - [ ] Configure Supabase Auth redirect allowlist for the verified preview origin and final production origin.
-- [ ] Enable leaked-password protection.
-- [ ] Add automated tests for sign-up, verification, sign-in, sign-out, session refresh, reset email and reset-token completion.
+- [ ] Enable leaked-password protection (requires Supabase Pro plan and billing approval).
+- [x] Add automated UI-to-Auth API request tests for sign-up and password-reset requests using mocked Supabase Auth responses.
+- [x] Add invalid-credential error handling coverage.
+- [ ] Test real email verification, sign-in, sign-out, session refresh and reset-token completion against the live Auth service.
 - [ ] Verify protected routes redirect correctly and preserve safe same-origin return paths.
 - [ ] Verify expired, missing and invalid sessions fail safely.
 
@@ -121,8 +132,8 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 ### Phase 3 — Cloud data integrity and tenant isolation
 
 - [ ] Add authenticated integration tests for CRUD on all user-owned workspace tables.
-- [ ] Use two isolated test accounts to prove cross-account SELECT/INSERT/UPDATE/DELETE isolation.
-- [ ] Verify the private Storage bucket rejects cross-account file reads, writes and deletes.
+- [x] Run a rollback-only two-identity test proving cross-account SELECT isolation on `career_milestones`.
+- [ ] Extend live isolation tests to INSERT/UPDATE/DELETE across all tenant-owned tables and Storage objects.
 - [ ] Test local guest draft migration into the correct signed-in account.
 - [ ] Test cloud/local conflict resolution, retries and offline recovery.
 - [ ] Verify AI quota cannot be read or changed directly by client roles.
@@ -158,7 +169,8 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 
 - [ ] Test the actual Save as PDF user action and resulting downloaded file.
 - [ ] Validate A4 page dimensions, text extraction, font rendering and background graphics.
-- [ ] Test long resumes across multiple pages, page breaks, orphaned headings, clipped content and empty sections.
+- [x] Add automated long-resume multi-page A4 PDF generation coverage (pending expanded-suite CI confirmation).
+- [ ] Validate page breaks, orphaned headings, clipped content and empty sections from extracted PDF content and visual review.
 - [ ] Verify all six templates in desktop and mobile print workflows.
 - [ ] Test supported browsers and document upload limits/MIME validation.
 - [ ] Decide and implement a dedicated PDF renderer if browser printing cannot meet the required consistency.
@@ -169,8 +181,9 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 ### Phase 7 — Responsive, accessibility and browser QA
 
 - [ ] Test 360px, 390px, 768px, 1024px and 1440px viewports.
-- [ ] Test Chrome, Firefox, WebKit/Safari and mobile Safari where available.
-- [ ] Add automated accessibility checks for labels, landmarks, focus order, contrast and keyboard navigation.
+- [x] Add Chromium, mobile Chromium, Firefox and WebKit Playwright projects (pending expanded-suite CI confirmation).
+- [x] Add basic automated checks for main landmarks, page headings and named form controls (pending expanded-suite CI confirmation).
+- [ ] Add full WCAG/axe checks for contrast, focus order, keyboard navigation and screen-reader behavior.
 - [ ] Verify dialogs, dropdowns, forms, navigation and error messages with keyboard-only use.
 - [ ] Check touch target sizes, horizontal overflow and sticky/scrolling panels.
 - [ ] Perform a manual screen-reader pass on login, builder and dashboard.
@@ -203,9 +216,9 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 
 ## 6. Product scope still intentionally partial
 
-- Dedicated server-side PDF generation and resume version history are not complete.
+- Server-side PDF generation is not implemented; browser-generated A4 PDF export exists. Account-backed manual resume version snapshots have now been implemented on the feature branch and need authenticated UI verification.
 - Automated job-description ingestion and deeper job matching are future work.
-- Email, push and background reminders are not enabled; reminders are currently in-app.
+- Email, push and background reminders are not enabled; reminders are currently stored and displayed in-app. Outbound delivery requires an email provider, verified sender/domain, push VAPID keys, user consent/preferences and scheduled delivery infrastructure.
 - AI generation remains dependent on server-side gateway configuration.
 - ATS output is a rule-based estimate.
 
