@@ -20,10 +20,25 @@ export async function POST(request: Request) {
     const apiKey = process.env.AI_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "FOGE AI Gateway is not fully connected yet. Add the server-side AI_API_KEY in Vercel to enable generation." }, { status: 503 });
 
-    const body = await request.json() as { task?: string; text?: string; jobDescription?: string };
-    const task = body.task || "summary";
-    const source = (body.text || "").trim();
-    const jobDescription = (body.jobDescription || "").trim();
+    const contentLength = Number(request.headers.get("content-length") || "0");
+    if (contentLength > 24000) return NextResponse.json({ error: "Request is too large. Keep the resume and job description within the stated limits." }, { status: 413 });
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Request body must be a JSON object." }, { status: 400 });
+    }
+    const input = body as { task?: unknown; text?: unknown; jobDescription?: unknown };
+    if (input.task !== undefined && typeof input.task !== "string") return NextResponse.json({ error: "Writing task must be a string." }, { status: 400 });
+    if (input.text !== undefined && typeof input.text !== "string") return NextResponse.json({ error: "Resume content must be plain text." }, { status: 400 });
+    if (input.jobDescription !== undefined && typeof input.jobDescription !== "string") return NextResponse.json({ error: "Job description must be plain text." }, { status: 400 });
+    const task = input.task || "summary";
+    const source = (input.text || "").trim();
+    const jobDescription = (input.jobDescription || "").trim();
     if (!taskInstructions[task]) return NextResponse.json({ error: "Unsupported writing task." }, { status: 400 });
     if (source.length < 30 || source.length > 12000) return NextResponse.json({ error: "Resume content must be between 30 and 12,000 characters." }, { status: 400 });
     if (task === "cover_letter" && !jobDescription) return NextResponse.json({ error: "Add the target job description for a tailored cover letter." }, { status: 400 });
