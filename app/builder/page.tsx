@@ -12,7 +12,8 @@ type FormData = {
   summary: string; experience: string; education: string; skills: string;
   experienceEntries: string[]; educationEntries: string[];
 };
-type ResumeVersion = { id: string; name: string; target_role: string; content: string; created_at: string };\ntype ResumeRecord = {
+type ResumeVersion = { id: string; name: string; target_role: string; content: string; created_at: string };
+type ResumeRecord = {
   id: string; name: string; role: string; updated: string; template: string; data: FormData;
   sectionOrder?: string[]; hiddenSections?: string[]; ownerId?: string | null;
 };
