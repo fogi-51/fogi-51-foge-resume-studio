@@ -14,8 +14,8 @@ export default function Home() {
   return <main className="marketing">
     <header className="marketing-nav wrap">
       <Link href="/" className="brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> RESUME STUDIO</span></span></Link>
-      <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
-      <nav className={menuOpen ? "nav-links open" : "nav-links"}>
+      <button type="button" className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="primary-navigation">☰</button>
+      <nav id="primary-navigation" className={menuOpen ? "nav-links open" : "nav-links"}>
         <a href="#features">Features</a><Link href="/templates">Templates</Link><a href="#platform">Career platform</a>
         <Link className="button button-dark nav-cta" href="/dashboard">Open Studio <span>↗</span></Link>
       </nav>
