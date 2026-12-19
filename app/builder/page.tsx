@@ -183,13 +183,13 @@ function BuilderContent() {
       <div className="builder-center"><span>Resume builder</span><i>/</i><b>{form.name || "Untitled resume"}</b></div>
       <div className="builder-actions">
         <span className="save-state" aria-live="polite">{saveState}</span>
-        <button className="button button-outline small-button" onClick={() => window.print()}>↓ Export PDF</button>
+        <button className="button button-outline small-button" onClick={() => window.print()}>↓ Save as PDF</button>
         <Link className="button button-primary small-button" href="/dashboard">Done</Link>
       </div>
     </header>
     <div className="builder-layout">
       <aside className="editor-panel">
-        <div className="editor-heading"><div className="eyebrow">YOUR CONTENT</div><h2>Tell your story.</h2><p>Your changes save automatically on this device. Cloud sync will be added with accounts.</p></div>
+        <div className="editor-heading"><div className="eyebrow">YOUR CONTENT</div><h2>Tell your story.</h2><p>Your draft saves automatically. Sign in to sync it securely to your account.</p></div>
         <div className="editor-section-title">01 <b>CONTACT DETAILS</b></div>
         <label>Full name<input autoComplete="name" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Alex Morgan"/></label>
         <label>Professional title<input value={form.title} onChange={e => update("title", e.target.value)} placeholder="e.g. Product Designer"/></label>
@@ -219,8 +219,8 @@ function BuilderContent() {
         <div className="editor-section-title">04 <b>SECTION LAYOUT</b></div>
         <p className="layout-help">Choose what appears on your resume and arrange the sections in your preferred order.</p>
         <div className="section-layout-list">{sectionOrder.map((key, index) => <div className="section-layout-row" key={key}><span className="section-layout-name">{SECTION_LABELS[key]}</span><div className="section-layout-actions"><button type="button" onClick={() => moveSection(key, -1)} disabled={index === 0} aria-label={"Move " + SECTION_LABELS[key] + " up"}>↑</button><button type="button" onClick={() => moveSection(key, 1)} disabled={index === sectionOrder.length - 1} aria-label={"Move " + SECTION_LABELS[key] + " down"}>↓</button><button type="button" className={hiddenSections.includes(key) ? "is-hidden" : ""} onClick={() => toggleSection(key)}>{hiddenSections.includes(key) ? "Show" : "Hide"}</button></div></div>)}</div>
-        <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Export / Print resume ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
-        <p className="local-note">Drafts currently stay in this browser only. Sign-in and secure cloud backup are planned for a later phase.</p>
+        <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Save as PDF ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
+        <p className="local-note">Unsigned drafts stay in this browser. When signed in, drafts sync to your private account.</p>
       </aside>
       <main className="preview-panel">
         <div className="preview-toolbar"><span>LIVE PREVIEW</span><span>A4 · {active.name} layout</span></div>
