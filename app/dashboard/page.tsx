@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/client";
-import { getVisibleLocalResumes, mergeCloudAndLocalResumes, toResumeUpsertRows } from "@/lib/resume-sync";
+import { getVisibleLocalResumes, mergeCloudAndLocalResumes, removeLocalResume, toResumeUpsertRows, upsertLocalResume } from "@/lib/resume-sync";
 
 type Resume = { id: string; name: string; role: string; updated: string; template: string; data?: Record<string, unknown>; sectionOrder?: string[]; hiddenSections?: string[]; ownerId?: string | null };
 const STORAGE_KEY = "foge-resumes";
@@ -83,16 +83,14 @@ export default function Dashboard() {
   }, [resumes, search]);
   const createResume = () => {
     const item: Resume = { id: crypto.randomUUID(), name: "Untitled resume", role: "Add your target role", updated: "Just now", template: "atlas", ownerId: accountId };
-    const next = [item, ...resumes];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setResumes(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(upsertLocalResume(readResumes(), item)));
+    setResumes(current => upsertLocalResume(current, item));
     window.location.href = "/builder?id=" + item.id;
   };
   const duplicateResume = async (item: Resume) => {
     const copy = { ...item, id: crypto.randomUUID(), name: item.name + " (Copy)", updated: "Just now", ownerId: accountId };
-    const next = [copy, ...resumes];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setResumes(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(upsertLocalResume(readResumes(), copy)));
+    setResumes(current => upsertLocalResume(current, copy));
     try {
       const supabase = createClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -145,9 +143,8 @@ export default function Dashboard() {
         const { error } = await supabase.from("resumes").delete().eq("id", id).eq("user_id", user.id);
         if (error) throw error;
       }
-      const next = resumes.filter(resume => resume.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setResumes(next);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(removeLocalResume(readResumes(), id)));
+      setResumes(current => removeLocalResume(current, id));
     } catch {
       setWorkspaceError("Could not delete this resume from your account. It has been kept so it does not reappear unexpectedly.");
     }
