@@ -138,3 +138,14 @@
  .resume-live.template-column:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .resume-live.template-vertex .live-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+
+/* Repeatable resume sections */
+.repeatable-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 0 -5px;font-size:9px;color:#52635a}
+.repeatable-heading span{font-size:8px;color:#98a49d;font-weight:500}
+.repeatable-card{border:1px solid #e8eee9;border-radius:6px;padding:9px;background:#fbfcfb;display:grid;gap:8px}
+.repeatable-card-top{display:flex;justify-content:space-between;align-items:center}
+.repeatable-card-top b{font-size:8px;color:#7b8981}
+.repeatable-card-top button{border:0;background:transparent;color:#a34a4a;font-size:8px;padding:3px 5px}
+.add-entry-button{border:1px dashed #cbd9d0;background:#f7faf7;color:#28776c;border-radius:5px;padding:9px;font-size:9px;font-weight:700;text-align:center}
+.add-entry-button:hover{background:#edf6f1;border-color:#8eb9a7}
