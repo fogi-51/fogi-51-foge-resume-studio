@@ -117,10 +117,9 @@ function BuilderContent() {
   const sections = [
     { key: "summary" as const, title: "PROFILE", value: form.summary },
     { key: "experience" as const, title: "EXPERIENCE", value: form.experienceEntries.filter(Boolean).join("\n\n") || form.experience },
-    { key: "education" as const, title: "EDUCATION", value: form.educationEntries.filter(Boolean).join("\n\n") || form.education }
+    { key: "education" as const, title: "EDUCATION", value: form.educationEntries.filter(Boolean).join("\n\n") || form.education },
     { key: "skills" as const, title: "SKILLS", value: form.skills }
   ].sort((a, b) => sectionOrder.indexOf(a.key) - sectionOrder.indexOf(b.key));
-  ];
 
   return <div className="builder-shell">
     <header className="builder-top">
