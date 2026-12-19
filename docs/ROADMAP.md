@@ -1,7 +1,7 @@
 # FOGE Resume Studio — Production QA Audit & Delivery Roadmap
 
 **Audit date:** 2026-12-19  
-**Latest development commit:** `c388c3bb5d6dff74d54dc9524eca85f132a44050`
+**Latest development commit:** `17de88a10ba006d91c50b2a3c93a6a0ccd387793`
 **Repository:** `fogi-51/fogi-51-foge-resume-studio`  
 **Development branch:** `feat/foge-resume-studio-foundation`  
 **Audited commit:** `e77f95fab49003d366e2e2c11cfe92a610afba85`
@@ -11,6 +11,12 @@
 Deliver a focused Resume Studio first, with architecture that can later expand into a connected Career Platform. Preserve existing work and keep all current development isolated from `main`.
 
 ## 1. Current verified test results
+
+### GitHub Actions — current expanded suite
+
+- The expanded production-server suite includes Chromium, mobile Chromium, Firefox and WebKit projects, mocked Auth signup/recovery/error requests, callback failure, cron authorization, keyboard focus and PDF multi-page checks.
+- One prior expanded run failed with 8 failures: the rejected-credential test's route mock did not match consistently, and the builder exposed two unnamed repeatable-entry textareas. The test route matcher was broadened and the two textareas now have accessible names; the subsequent CI run is rechecking these fixes.
+- Keyboard focus-visible styling and reduced-motion CSS are now included. The latest CI run should be checked before treating these additions as passing.
 
 ### GitHub Actions — Run #169 (baseline) and current expanded suite
 
@@ -48,7 +54,7 @@ Run: https://github.com/fogi-51/fogi-51-foge-resume-studio/actions/runs/50491247
 - AI request validation and AI gateway parsing/completion helper behavior.
 - Local/cloud resume mapping and account-tagged local-draft isolation helpers.
 
-**Important test boundary:** CI now starts the built app through `next start` when `PLAYWRIGHT_USE_PRODUCTION=1`. Run #169 passed this path. The newly expanded Firefox/WebKit and auth-request test suite still needs its own green CI run.
+**Important test boundary:** CI now starts the built app through `next start` when `PLAYWRIGHT_USE_PRODUCTION=1`. Run #169 passed this path. The latest expanded Firefox/WebKit and auth-request test suite needs a green run on the current feature SHA before release.
 
 ## 2. Database and security audit findings
 
@@ -71,7 +77,7 @@ Run: https://github.com/fogi-51/fogi-51-foge-resume-studio/actions/runs/50491247
 
 ## 3. Deployment and branch status
 
-- The feature branch currently points to `e77f95fab49003d366e2e2c11cfe92a610afba85`.
+- The feature branch has advanced with additive auth, accessibility and notification work. Check the branch head for the exact current SHA.
 - `main` remains at `631029f37c2ca06e4b075075d91743cc101ce395`; it has not been updated.
 - No pull request is currently open.
 - Vercel project access is now readable. The project has SSO protection enabled for non-custom domains. An older Preview deployment is `READY` but points to commit `1a61c5c`, not the current feature head.
@@ -85,7 +91,7 @@ The repository contains these routes/modules: Dashboard, Resume Builder, Templat
 
 Current E2E coverage is concentrated on public pages, guest builder flows and utility/helper functions. The following authenticated workflows are not yet proven end-to-end:
 
-1. Real sign-up, email verification, sign-in, sign-out, session refresh and password recovery through Supabase.
+1. Real sign-up, email verification, sign-in, sign-out, session refresh and password recovery through Supabase. Current Playwright tests mock Auth HTTP responses and do not verify real mailbox delivery.
 2. Dashboard create/search/duplicate/delete using a real authenticated account and cloud persistence.
 3. Resume cloud create/read/update/delete, conflict handling and local-to-cloud migration.
 4. Jobs tracker create/edit/stage-change/follow-up/delete and reload persistence.
@@ -123,7 +129,7 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [ ] Enable leaked-password protection (requires Supabase Pro plan and billing approval).
 - [x] Add automated UI-to-Auth API request tests for sign-up and password-reset requests using mocked Supabase Auth responses.
 - [x] Add invalid-credential error handling coverage.
-- [ ] Test real email verification, sign-in, sign-out, session refresh and reset-token completion against the live Auth service.
+- [ ] Test real email verification, sign-in, sign-out, session refresh and reset-token completion against the live Auth service using controlled mailboxes.
 - [ ] Verify protected routes redirect correctly and preserve safe same-origin return paths.
 - [ ] Verify expired, missing and invalid sessions fail safely.
 
@@ -174,7 +180,7 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [ ] Verify all six templates in desktop and mobile print workflows.
 - [ ] Test supported browsers and document upload limits/MIME validation.
 - [ ] Decide and implement a dedicated PDF renderer if browser printing cannot meet the required consistency.
-- [ ] Implement resume version history if it remains part of the first-release scope.
+- [x] Implement account-backed manual resume version snapshots and restore in the builder (authenticated UI verification still required).
 
 **Exit gate:** representative short, medium and long resumes export cleanly with no missing or clipped content.
 
@@ -183,7 +189,7 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [ ] Test 360px, 390px, 768px, 1024px and 1440px viewports.
 - [x] Add Chromium, mobile Chromium, Firefox and WebKit Playwright projects (pending expanded-suite CI confirmation).
 - [x] Add basic automated checks for main landmarks, page headings and named form controls (pending expanded-suite CI confirmation).
-- [ ] Add full WCAG/axe checks for contrast, focus order, keyboard navigation and screen-reader behavior.
+- [x] Add global visible keyboard focus and reduced-motion support.\n- [x] Add basic keyboard-focus E2E coverage and accessible names for repeatable builder textareas (expanded CI confirmation pending).\n- [ ] Add full WCAG/axe checks for contrast, focus order, keyboard navigation and screen-reader behavior.
 - [ ] Verify dialogs, dropdowns, forms, navigation and error messages with keyboard-only use.
 - [ ] Check touch target sizes, horizontal overflow and sticky/scrolling panels.
 - [ ] Perform a manual screen-reader pass on login, builder and dashboard.
@@ -192,14 +198,14 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 
 ### Phase 8 — Production runtime, performance and security hardening
 
-- [ ] Run Playwright against `next start` using the production build.
+- [x] Configure Playwright to run against `next start` using the production build. The previous Run #169 passed this path; the latest expanded run is still being validated.
 - [ ] Add production smoke tests for every public and protected route.
 - [ ] Check Core Web Vitals, bundle size, image/font loading and slow-network behavior.
 - [ ] Review security headers, redirect safety, input handling, rate limits and error logging.
 - [ ] Review dependency advisories for production and development dependencies separately.
 - [ ] Add branch protection and required CI checks to `main`.
 - [ ] Verify backups, migration order, monitoring and rollback procedure.
-- [ ] Decide whether email/push/background reminders are in scope; current reminders are in-app only.
+- [x] Add additive notification-preference and private delivery-ledger migration (`0012_notification_delivery.sql`).\n- [x] Add per-account email opt-in and timezone settings UI/API. Email remains disabled by default.\n- [x] Add an authenticated cron endpoint for idempotent Resend reminder delivery and a daily Vercel Cron schedule. Provider credentials and migration are not yet configured/applied.\n- [ ] Add Web Push subscription capture, VAPID encryption/dispatch and device tests. Push delivery is not implemented yet.
 
 **Exit gate:** production-build browser suite passes, no unresolved critical/high security issue, and rollback is documented.
 
@@ -230,3 +236,29 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - No production deployment before preview QA and explicit release approval.
 - Every implementation phase ends with a verified build, test evidence and a concise change log.
 - Preserve existing work and keep development on the feature branch until release approval.
+
+
+## 6. Latest implementation additions and remaining external gates
+
+### Authentication
+- Signup, recovery and invalid-credential UI requests are covered with mocked Auth responses. Missing callback codes return safely to login.
+- Real Supabase email delivery, verification link, session refresh and reset-token completion still require controlled mailboxes and a verified Preview origin.
+
+### Notifications
+- Added migration `0012_notification_delivery.sql` for user-owned preferences, push subscription storage and a service-role-only delivery ledger.
+- Added an authenticated preference API and Career page opt-in controls for reminder email and timezone.
+- Added a cron-only Resend email delivery endpoint with idempotency tracking and per-user timezone formatting.
+- Added a daily Vercel Cron definition. The migration has NOT been applied to the live database; the Resend sender/API credentials and cron secret have NOT been configured.
+- Web Push is still outstanding: no subscription UX, VAPID encryption/sender or real device delivery test exists. Do not describe push as ready.
+
+### Accessibility and PDF
+- Repeatable experience and education fields now have explicit accessible names.
+- Global keyboard focus styling and reduced-motion support are included.
+- Automated tests check landmarks, headings, control names and focus visibility. Full WCAG 2.2 AA / axe and screen-reader review remain open.
+- Multi-page A4 PDF generation is tested at the byte/page-count level. Visual inspection for clipping, orphan headings and page-break quality remains open.
+
+### External gates that cannot be completed safely in code alone
+- Supabase Leaked Password Protection: linked organization is Free; a plan upgrade and billing approval are required.
+- Vercel Preview: daily deployment API quota previously returned 402; wait for quota reset, deploy current feature SHA, then run protected live smoke tests.
+- Real Auth email lifecycle: requires live email inbox access and an authorized Preview origin.
+- Notification delivery: requires applying the reviewed additive migration and configuring provider credentials privately in Vercel.
