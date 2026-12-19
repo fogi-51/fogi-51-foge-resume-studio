@@ -42,7 +42,7 @@ export async function GET(request: Request) {
   let failed = 0;
   for (const reminder of reminders || []) {
     const { data: preference } = await supabase.from("notification_preferences")
-      .select("email_enabled").eq("user_id", reminder.user_id).maybeSingle();
+      .select("email_enabled,timezone").eq("user_id", reminder.user_id).maybeSingle();
     if (!preference?.email_enabled) { skipped += 1; continue; }
 
     const { data: previous } = await supabase.from("notification_deliveries")
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
 
     const title = String(reminder.title || "Career reminder");
     const body = String(reminder.body || "");
-    const due = new Date(reminder.remind_at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+    const due = new Date(reminder.remind_at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: preference.timezone || "UTC" }) + " (" + (preference.timezone || "UTC") + ")";
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
