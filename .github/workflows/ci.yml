@@ -29,6 +29,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: ESLint
+        run: npm run lint
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
       - name: TypeScript validation
         run: npx tsc --noEmit
       - name: Production build
