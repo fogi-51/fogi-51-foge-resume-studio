@@ -85,8 +85,8 @@ export default function Dashboard() {
       <Link className="side-link active" href="/dashboard"><span>▦</span> Overview</Link>
       <Link className="side-link" href="/templates"><span>▤</span> Resume templates</Link>
       <Link className="side-link" href="/builder"><span>✎</span> Resume builder</Link>
-      <div className="side-label side-gap">CAREER TOOLS <small>COMING SOON</small></div>
-      <div className="side-link muted"><span>⌕</span> Job tracker</div><div className="side-link muted"><span>✳</span> Interview prep</div><div className="side-link muted"><span>◎</span> Career goals</div>
+      <div className="side-label side-gap">CAREER TOOLS</div>
+      <Link className="side-link" href="/jobs"><span>⌕</span> Job tracker</Link><Link className="side-link" href="/interview"><span>✳</span> Interview prep</Link><div className="side-link muted"><span>◎</span> Career goals <small>SOON</small></div>
       <div className="sidebar-bottom"><div className="help-card"><b>Make your next move count.</b><p>Your career workspace is just getting started.</p><Link href="/templates">Browse templates ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div><i>•••</i></div></div>
     </aside>
     <main className="dashboard-main">
