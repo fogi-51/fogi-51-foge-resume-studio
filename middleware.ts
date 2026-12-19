@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const protectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer") || pathname === "/reset-password";
+  // The builder supports browser-local drafts for visitors who are not signed in.
+  // Cloud sync and the dashboard remain protected by authentication.
+  const protectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer") || pathname === "/reset-password";
   const loginPath = pathname === "/login";
   if (!protectedPath && !loginPath) return NextResponse.next({ request });
 
