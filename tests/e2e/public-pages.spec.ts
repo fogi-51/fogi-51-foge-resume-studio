@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { analyzeATS } from "../../lib/ats";
 import { extractAIOutput } from "../../lib/ai-gateway";
-import { mergeCloudAndLocalResumes, toResumeUpsertRows } from "../../lib/resume-sync";
+import { getVisibleLocalResumes, mergeCloudAndLocalResumes, toResumeUpsertRows } from "../../lib/resume-sync";
 
 test.describe("public marketing and template experience", () => {
   test("homepage renders the primary value proposition and navigation", async ({ page }, testInfo) => {
@@ -219,6 +219,24 @@ test.describe("ATS analysis scoring", () => {
 
 
 test.describe("resume cloud sync data integrity", () => {
+
+  test("keeps account-owned local drafts separate and treats legacy drafts as guest-only", () => {
+    const drafts = [
+      { id: "account-a", ownerId: "user-a" },
+      { id: "account-b", ownerId: "user-b" },
+      { id: "guest", ownerId: null },
+      { id: "legacy" },
+    ];
+    expect(getVisibleLocalResumes(drafts, "user-a").map(item => item.id)).toEqual(["account-a"]);
+    expect(getVisibleLocalResumes(drafts, "user-b").map(item => item.id)).toEqual(["account-b"]);
+    expect(getVisibleLocalResumes(drafts, null).map(item => item.id)).toEqual(["guest", "legacy"]);
+  });
+
+  test("does not expose a different account's draft when an ID is guessed", () => {
+    const drafts = [{ id: "private-a", ownerId: "user-a", name: "Private resume" }];
+    expect(getVisibleLocalResumes(drafts, "user-b").find(item => item.id === "private-a")).toBeUndefined();
+  });
+
   test("maps device drafts to account-owned rows with safe defaults", () => {
     const rows = toResumeUpsertRows([
       { id: "draft-1", name: "Untitled resume", role: "", updated: "Just now", template: "atlas" },
