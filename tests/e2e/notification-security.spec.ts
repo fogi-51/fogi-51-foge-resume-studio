@@ -9,7 +9,7 @@ test("reminder delivery cron rejects requests without its secret", async ({ requ
 test("auth callback without a one-time code returns safely to sign in", async ({ page }) => {
   await page.goto("/auth/callback");
   await expect(page).toHaveURL(/\/login\?error=auth_callback_failed$/);
-  await expect(page.getByRole("alert")).toContainText(/could not be verified/i);
+  await expect(page.locator(".auth-error")).toContainText(/could not be verified/i);
 });
 
 test("login controls expose a visible keyboard focus indicator", async ({ page }) => {
