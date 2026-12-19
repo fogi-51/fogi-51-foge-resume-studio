@@ -156,7 +156,8 @@ test.describe("resume builder workflow", () => {
   });
 });
 
-test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }, testInfo) => {\n  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
+test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
   const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column"];
   await page.goto("/builder?template=atlas");
   await page.getByLabel("Full name").fill("Template Quality Check");
@@ -299,11 +300,12 @@ test("long resumes export to a multi-page A4 PDF without losing the document", a
   const pdf = await page.pdf({ format: "A4", printBackground: true });
   const pdfText = pdf.toString("latin1");
   expect(pdf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
-  expect((pdfText.match(/\\/Type\\s*\\/Page\\b/g) || []).length).toBeGreaterThan(1);
+  expect((pdfText.match(/\/Type\s*\/Page\b/g) || []).length).toBeGreaterThan(1);
   expect(pdf.byteLength).toBeGreaterThan(10_000);
 });
 
-\ntest("print mode removes editing controls and keeps the A4 resume canvas", async ({ page }) => {
+
+test("print mode removes editing controls and keeps the A4 resume canvas", async ({ page }) => {
   await page.goto("/builder");
   await page.getByLabel("Full name").fill("Print Preview Check");
   await page.emulateMedia({ media: "print" });
@@ -316,7 +318,8 @@ test("long resumes export to a multi-page A4 PDF without losing the document", a
   expect(width).toBeLessThan(795);
 });
 
-test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }, testInfo) => {\n  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
+test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
   await page.goto("/builder");
   await page.getByLabel("Full name").fill("FOGE PDF Export Verification");
   await page.getByLabel("Professional title").fill("Resume Export Test");
