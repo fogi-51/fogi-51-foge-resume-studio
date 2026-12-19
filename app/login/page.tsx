@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
   const params = useSearchParams();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,7 +22,11 @@ function LoginForm() {
     setMessage("");
     try {
       const supabase = createClient();
-      if (mode === "signin") {
+      if (mode === "reset") {
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/auth/callback?next=/reset-password" });
+        if (authError) throw authError;
+        setMessage("If an account exists for this email, a password reset link has been sent.");
+      } else if (mode === "signin") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
         const next = params.get("next");
@@ -48,18 +52,19 @@ function LoginForm() {
     <Link href="/" className="brand auth-brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> STUDIO</span></span></Link>
     <section className="auth-card">
       <div className="eyebrow">YOUR CAREER WORKSPACE</div>
-      <h1>{mode === "signin" ? "Welcome back." : "Build your next chapter."}</h1>
-      <p className="auth-lede">{mode === "signin" ? "Sign in to continue working on your resumes and career plans." : "Create your account to save your work securely across devices."}</p>
-      <div className="auth-tabs">
+      <h1>{mode === "signin" ? "Welcome back." : mode === "reset" ? "Reset your password." : "Build your next chapter."}</h1>
+      <p className="auth-lede">{mode === "signin" ? "Sign in to continue working on your resumes and career plans." : mode === "reset" ? "Enter your account email and we will send a secure reset link." : "Create your account to save your work securely across devices."}</p>
+      {mode !== "reset" ? <div className="auth-tabs">
         <button type="button" className={mode === "signin" ? "active" : ""} onClick={() => { setMode("signin"); setError(""); setMessage(""); }}>Sign in</button>
         <button type="button" className={mode === "signup" ? "active" : ""} onClick={() => { setMode("signup"); setError(""); setMessage(""); }}>Create account</button>
-      </div>
+      </div> : <button type="button" className="auth-back-link" onClick={() => { setMode("signin"); setError(""); setMessage(""); }}>← Back to sign in</button>}
       <form onSubmit={submit} className="auth-form">
         <label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/></label>
-        <label>Password<input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters"/></label>
+        {mode !== "reset" && <label>Password<input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters"/></label>}
+        {mode === "signin" && <button type="button" className="auth-forgot" onClick={() => { setMode("reset"); setError(""); setMessage(""); }}>Forgot password?</button>}
         {error && <p className="auth-error" role="alert">{error}</p>}
         {message && <p className="auth-success" role="status">{message}</p>}
-        <button className="button button-primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace ↗" : "Create your account ↗"}</button>
+        <button className="button button-primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace ↗" : mode === "reset" ? "Send reset link ↗" : "Create your account ↗"}</button>
       </form>
       <p className="auth-privacy">Your resumes are private to your account. Secure access is enforced by Supabase Row Level Security.</p>
     </section>
