@@ -54,10 +54,13 @@ export default function CareerPage() {
   };
   const deleteMilestone=async(item:Milestone)=>{
     if(!window.confirm("Delete milestone: "+item.title+"?"))return;
-    const supabase=createClient();const {error:deleteError}=await supabase.from("career_milestones").delete().eq("id",item.id).eq("user_id",userId);
+    const supabase=createClient();
+    const {error:unlinkError}=await supabase.from("career_reminders").update({related_type:null,related_id:null}).eq("related_id",item.id).eq("user_id",userId);
+    if(unlinkError){setError(unlinkError.message);return;}
+    const {error:deleteError}=await supabase.from("career_milestones").delete().eq("id",item.id).eq("user_id",userId);
     if(deleteError){setError(deleteError.message);return;}
     setMilestones(current=>current.filter(x=>x.id!==item.id));
-    setReminders(current=>current.filter(x=>x.related_id!==item.id));
+    setReminders(current=>current.map(x=>x.related_id===item.id?{...x,related_type:null,related_id:null}:x));
   };
   const addReminder=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();if(!userId)return;setBusy(true);setError("");setNotice("");
