@@ -37,3 +37,50 @@ test.describe("public marketing and template experience", () => {
     await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
   });
 });
+
+test.describe("resume builder workflow", () => {
+  test("updates the live preview, supports repeatable entries, and autosaves a local draft", async ({ page }) => {
+    await page.goto("/builder");
+    await expect(page.getByRole("heading", { name: "Tell your story." })).toBeVisible();
+
+    await page.getByLabel("Full name").fill("Ada Lovelace");
+    await page.getByLabel("Professional title").fill("Analytical Engineer");
+    await page.getByLabel("Professional summary").fill("Builds reliable systems and turns complex problems into clear solutions.");
+
+    const preview = page.locator(".resume-live");
+    await expect(preview.locator(".live-header h1")).toHaveText("Ada Lovelace");
+    await expect(preview.locator(".live-header h2")).toHaveText("Analytical Engineer");
+    await expect(preview.getByText("Builds reliable systems and turns complex problems into clear solutions.")).toBeVisible();
+
+    await page.getByRole("button", { name: /add another position/i }).click();
+    await expect(page.getByPlaceholder(/job title · company/i)).toHaveCount(2);
+    await page.getByPlaceholder(/job title · company/i).nth(1).fill("Senior Engineer · Difference Engine\n1842 — 1843\nDesigned a mechanical computing concept.");
+    await expect(preview.getByText(/Senior Engineer · Difference Engine/)).toBeVisible();
+
+    await page.getByLabel("Resume template").selectOption("meridian");
+    await expect(preview).toHaveClass(/template-meridian/);
+
+    await expect(page.getByText("Saved on this device")).toBeVisible({ timeout: 10000 });
+    const saved = await page.evaluate(() => {
+      const records = JSON.parse(localStorage.getItem("foge-resumes") || "[]");
+      return records.some((record: { data?: { name?: string }; template?: string }) =>
+        record.data?.name === "Ada Lovelace" && record.template === "meridian"
+      );
+    });
+    expect(saved).toBe(true);
+  });
+
+  test("section visibility controls update the printable resume preview", async ({ page }) => {
+    await page.goto("/builder");
+    await page.getByLabel("Full name").fill("Grace Hopper");
+    await page.getByLabel("Professional summary").fill("Compiler pioneer and computer scientist.");
+    const preview = page.locator(".resume-live");
+    await expect(preview.getByText("Compiler pioneer and computer scientist.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Hide" }).first().click();
+    await expect(preview.getByText("Compiler pioneer and computer scientist.")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Show" }).first().click();
+    await expect(preview.getByText("Compiler pioneer and computer scientist.")).toBeVisible();
+  });
+});
