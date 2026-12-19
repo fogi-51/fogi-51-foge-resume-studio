@@ -47,6 +47,7 @@ function BuilderContent() {
     let active = true;
     const loadResume = async () => {
       setHydrated(false);
+      setUserId(null);
       const id = params.get("id");
       setResumeId(id);
       setTemplate(params.get("template") || "atlas");
