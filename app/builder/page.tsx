@@ -8,6 +8,7 @@ import { templates } from "@/lib/templates";
 type FormData = {
   name: string; title: string; email: string; phone: string; location: string;
   summary: string; experience: string; education: string; skills: string;
+  experienceEntries: string[]; educationEntries: string[];
 };
 type ResumeRecord = {
   id: string; name: string; role: string; updated: string; template: string; data: FormData;
@@ -15,7 +16,8 @@ type ResumeRecord = {
 const STORAGE_KEY = "foge-resumes";
 const blank: FormData = {
   name: "", title: "", email: "", phone: "", location: "",
-  summary: "", experience: "", education: "", skills: ""
+  summary: "", experience: "", education: "", skills: "",
+  experienceEntries: [""], educationEntries: ["" ]
 };
 function readResumes(): ResumeRecord[] {
   try {
@@ -40,8 +42,15 @@ function BuilderContent() {
     setTemplate(params.get("template") || "atlas");
     if (id) {
       const existing = readResumes().find(item => item.id === id);
-      if (existing?.data) setForm({ ...blank, ...existing.data });
-      else setForm(blank);
+      if (existing?.data) {
+        const saved = existing.data as FormData;
+        setForm({
+          ...blank,
+          ...saved,
+          experienceEntries: saved.experienceEntries?.length ? saved.experienceEntries : (saved.experience ? [saved.experience] : [""]),
+          educationEntries: saved.educationEntries?.length ? saved.educationEntries : (saved.education ? [saved.education] : [""])
+        });
+      } else setForm(blank);
     } else {
       setForm(blank);
     }
@@ -50,7 +59,7 @@ function BuilderContent() {
 
   useEffect(() => {
     if (!hydrated) return;
-    const hasContent = Object.values(form).some(value => value.trim().length > 0);
+    const hasContent = [form.name, form.title, form.email, form.phone, form.location, form.summary, form.skills, ...form.experienceEntries, ...form.educationEntries].some(value => value.trim().length > 0);
     if (!hasContent) return;
     setSaveState("Saving…");
     const timeout = window.setTimeout(() => {
@@ -80,6 +89,12 @@ function BuilderContent() {
 
   const active = useMemo(() => templates.find(item => item.id === template) || templates[0], [template]);
   const update = (key: keyof FormData, value: string) => setForm(current => ({ ...current, [key]: value }));
+  const updateEntry = (key: "experienceEntries" | "educationEntries", index: number, value: string) =>
+    setForm(current => ({ ...current, [key]: current[key].map((entry, i) => i === index ? value : entry) }));
+  const addEntry = (key: "experienceEntries" | "educationEntries") =>
+    setForm(current => ({ ...current, [key]: [...current[key], ""] }));
+  const removeEntry = (key: "experienceEntries" | "educationEntries", index: number) =>
+    setForm(current => ({ ...current, [key]: current[key].filter((_, i) => i !== index).length ? current[key].filter((_, i) => i !== index) : [""] }));
   const removeResume = () => {
     if (!resumeId) { router.push("/dashboard"); return; }
     const remaining = readResumes().filter(item => item.id !== resumeId);
@@ -88,8 +103,8 @@ function BuilderContent() {
   };
   const sections = [
     { key: "summary" as const, title: "PROFILE", value: form.summary },
-    { key: "experience" as const, title: "EXPERIENCE", value: form.experience },
-    { key: "education" as const, title: "EDUCATION", value: form.education },
+    { key: "experience" as const, title: "EXPERIENCE", value: form.experienceEntries.filter(Boolean).join("\\n\\n") || form.experience },
+    { key: "education" as const, title: "EDUCATION", value: form.educationEntries.filter(Boolean).join("\\n\\n") || form.education },
     { key: "skills" as const, title: "SKILLS", value: form.skills }
   ];
 
@@ -117,8 +132,18 @@ function BuilderContent() {
         <div className="editor-section-title">02 <b>YOUR EXPERIENCE</b></div>
         <label>Professional summary<textarea rows={5} maxLength={900} value={form.summary} onChange={e => update("summary", e.target.value)} placeholder="Write 2–4 sentences about your experience, strengths and the value you bring."/></label>
         <span className="field-count">{form.summary.length}/900</span>
-        <label>Work experience<textarea rows={8} value={form.experience} onChange={e => update("experience", e.target.value)} placeholder={"Job title · Company\n2022 — Present\nDescribe your impact, responsibilities and measurable results."}/></label>
-        <label>Education<textarea rows={5} value={form.education} onChange={e => update("education", e.target.value)} placeholder={"Degree · Institution\nGraduation year\nRelevant details (optional)."}/></label>
+        <div className="repeatable-heading"><b>Work experience</b><span>{form.experienceEntries.length} {form.experienceEntries.length === 1 ? "entry" : "entries"}</span></div>
+        {form.experienceEntries.map((entry, index) => <div className="repeatable-card" key={index}>
+          <div className="repeatable-card-top"><b>Position {index + 1}</b>{form.experienceEntries.length > 1 && <button type="button" onClick={() => removeEntry("experienceEntries", index)}>Remove</button>}</div>
+          <textarea rows={5} value={entry} onChange={e => updateEntry("experienceEntries", index, e.target.value)} placeholder={"Job title · Company\\n2022 — Present\\nDescribe your impact and measurable results."}/>
+        </div>)}
+        <button type="button" className="add-entry-button" onClick={() => addEntry("experienceEntries")}>＋ Add another position</button>
+        <div className="repeatable-heading"><b>Education</b><span>{form.educationEntries.length} {form.educationEntries.length === 1 ? "entry" : "entries"}</span></div>
+        {form.educationEntries.map((entry, index) => <div className="repeatable-card" key={index}>
+          <div className="repeatable-card-top"><b>Education {index + 1}</b>{form.educationEntries.length > 1 && <button type="button" onClick={() => removeEntry("educationEntries", index)}>Remove</button>}</div>
+          <textarea rows={4} value={entry} onChange={e => updateEntry("educationEntries", index, e.target.value)} placeholder={"Degree · Institution\\nGraduation year\\nRelevant details (optional)."}/>
+        </div>)}
+        <button type="button" className="add-entry-button" onClick={() => addEntry("educationEntries")}>＋ Add education</button>
         <label>Skills<textarea rows={4} value={form.skills} onChange={e => update("skills", e.target.value)} placeholder="Add skills separated by commas."/></label>
         <div className="editor-section-title">03 <b>DESIGN</b></div>
         <label>Resume template<select value={template} onChange={e => setTemplate(e.target.value)}>{templates.map(item => <option value={item.id} key={item.id}>{item.name} · {item.category}</option>)}</select></label>
