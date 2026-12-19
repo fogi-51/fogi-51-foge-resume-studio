@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/client";
-import { getVisibleLocalResumes } from "@/lib/resume-sync";
+import { getVisibleLocalResumes, removeLocalResume, upsertLocalResume } from "@/lib/resume-sync";
 
 type FormData = {
   name: string; title: string; email: string; phone: string; location: string;
@@ -134,7 +134,7 @@ function BuilderContent() {
             hiddenSections,
             ownerId: userId,
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify([current, ...all.filter(item => item.id !== id)]));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(upsertLocalResume(all, current)));
           if (userId) {
             const supabase = createClient();
             const { error } = await supabase.from("resumes").upsert({
@@ -178,8 +178,7 @@ function BuilderContent() {
         return;
       }
     }
-    const remaining = readResumes().filter(item => item.id !== resumeId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(removeLocalResume(readResumes(), resumeId)));
     router.push("/dashboard");
   };
   const sections = [
