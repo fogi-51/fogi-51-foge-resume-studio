@@ -29,6 +29,10 @@ export async function POST(request: Request) {
     if (task === "cover_letter" && !jobDescription) return NextResponse.json({ error: "Add the target job description for a tailored cover letter." }, { status: 400 });
     if (jobDescription.length > 10000) return NextResponse.json({ error: "Job description is too long. Keep it under 10,000 characters." }, { status: 400 });
 
+    const { data: quotaAvailable, error: quotaError } = await supabase.rpc("consume_ai_request", { max_per_day: 20 });
+    if (quotaError) return NextResponse.json({ error: "Could not verify AI usage limits. Try again later." }, { status: 503 });
+    if (!quotaAvailable) return NextResponse.json({ error: "Your daily FOGE AI writing limit has been reached. Try again tomorrow." }, { status: 429 });
+
     const baseUrl = (process.env.AI_BASE_URL || "https://tech.ovowpp.online/v1").replace(/\/+$/, "");
     const model = process.env.AI_MODEL || "auto";
     const userPrompt = [
