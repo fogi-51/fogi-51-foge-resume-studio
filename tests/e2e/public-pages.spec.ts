@@ -84,3 +84,14 @@ test.describe("resume builder workflow", () => {
     await expect(preview.getByText("Compiler pioneer and computer scientist.")).toBeVisible();
   });
 });
+
+test("print mode removes editing controls and keeps the A4 resume canvas", async ({ page }) => {
+  await page.goto("/builder");
+  await page.getByLabel("Full name").fill("Print Preview Check");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".builder-top")).toBeHidden();
+  await expect(page.locator(".editor-panel")).toBeHidden();
+  await expect(page.locator(".preview-toolbar")).toBeHidden();
+  await expect(page.locator(".resume-live")).toBeVisible();
+  await expect(page.locator(".resume-live")).toHaveCSS("width", /793\.7px|794px/);
+});
