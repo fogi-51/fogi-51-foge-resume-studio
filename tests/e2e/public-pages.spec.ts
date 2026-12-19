@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { analyzeATS } from "../../lib/ats";
+import { mergeCloudAndLocalResumes, toResumeUpsertRows } from "../../lib/resume-sync";
 
 test.describe("public marketing and template experience", () => {
   test("homepage renders the primary value proposition and navigation", async ({ page }, testInfo) => {
@@ -212,5 +213,50 @@ test.describe("ATS analysis scoring", () => {
     const one = analyzeATS("SKILLS\nPython, SQL, Docker", "Python SQL Docker");
     const repeated = analyzeATS("SKILLS\nPython SQL Docker", "Python Python Python SQL SQL Docker Docker Docker");
     expect(repeated.keywordScore).toBe(one.keywordScore);
+  });
+});
+
+
+test.describe("resume cloud sync data integrity", () => {
+  test("maps device drafts to account-owned rows with safe defaults", () => {
+    const rows = toResumeUpsertRows([
+      { id: "draft-1", name: "Untitled resume", role: "", updated: "Just now", template: "atlas" },
+    ], "user-123");
+
+    expect(rows).toEqual([{
+      id: "draft-1",
+      user_id: "user-123",
+      name: "Untitled resume",
+      target_role: "",
+      template: "atlas",
+      data: {},
+      section_order: ["summary", "experience", "education", "skills"],
+      hidden_sections: [],
+    }]);
+  });
+
+  test("prefers cloud records and retains device-only drafts without duplicates", () => {
+    const cloud = [{ id: "same-id", name: "Cloud version" }, { id: "cloud-only", name: "Cloud only" }];
+    const local = [{ id: "same-id", name: "Stale device version" }, { id: "device-only", name: "Device only" }];
+
+    expect(mergeCloudAndLocalResumes(cloud, local)).toEqual([
+      { id: "same-id", name: "Cloud version" },
+      { id: "cloud-only", name: "Cloud only" },
+      { id: "device-only", name: "Device only" },
+    ]);
+  });
+
+  test("preserves resume content and section preferences during cloud mapping", () => {
+    const data = { name: "Ada Lovelace", skills: "TypeScript, SQL" };
+    const rows = toResumeUpsertRows([{
+      id: "draft-2", name: "Ada · Resume", role: "Engineer", updated: "Today",
+      template: "vertex", data, sectionOrder: ["skills", "experience"],
+      hiddenSections: ["education"],
+    }], "user-456");
+
+    expect(rows[0].data).toEqual(data);
+    expect(rows[0].section_order).toEqual(["skills", "experience"]);
+    expect(rows[0].hidden_sections).toEqual(["education"]);
+    expect(rows[0].user_id).toBe("user-456");
   });
 });
