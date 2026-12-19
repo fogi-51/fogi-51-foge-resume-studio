@@ -15,12 +15,12 @@ function normalizeKeyword(value: string): string {
   if (word.length > 5 && word.endsWith("ies")) return word.slice(0, -3) + "y";
   if (word.length > 6 && word.endsWith("ing")) {
     word = word.slice(0, -3);
-    if (/(.)\\1$/.test(word)) word = word.slice(0, -1);
+    if (/(.)\1$/.test(word)) word = word.slice(0, -1);
     return word;
   }
   if (word.length > 5 && word.endsWith("ed")) {
     word = word.slice(0, -2);
-    if (/(.)\\1$/.test(word)) word = word.slice(0, -1);
+    if (/(.)\1$/.test(word)) word = word.slice(0, -1);
     return word;
   }
   if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
@@ -39,7 +39,7 @@ export function analyzeATS(resume: string, job: string): ATSAnalysis {
   const sectionScore = Math.round(sections.filter(rule => rule.test(resume)).length / 4 * 100);
   const wordCount = words(resume).length;
   const lengthScore = wordCount >= 300 && wordCount <= 900 ? 100 : wordCount >= 180 && wordCount <= 1200 ? 70 : wordCount > 0 ? 40 : 0;
-  const evidence = [/\\b\\d+(?:[.,]\\d+)?\\s?%/i, /\\$\\s?\\d+/i, /\\b\\d+\\s?(?:users|clients|projects|servers|tickets|hours|days|weeks|months|years)\\b/i];
+  const evidence = [/\b\\d+(?:[.,]\\d+)?\s?%/i, /\\$\s?\\d+/i, /\b\\d+\s?(?:users|clients|projects|servers|tickets|hours|days|weeks|months|years)\b/i];
   const impactScore = Math.min(100, evidence.reduce((count, pattern) => count + Number(pattern.test(resume)), 0) * 34);
   const score = Math.round(keywordScore * 0.55 + sectionScore * 0.25 + lengthScore * 0.1 + impactScore * 0.1);
   const suggestions: string[] = [];
