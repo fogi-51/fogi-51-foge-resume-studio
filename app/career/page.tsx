@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Milestone = { id: string; title: string; description: string; due_date: string | null; completed_at: string | null; sort_order: number; created_at: string };
 type Reminder = { id: string; title: string; body: string; remind_at: string; related_type: string | null; related_id: string | null; completed_at: string | null };
+type NotificationPreferences = { email_enabled: boolean; push_enabled: boolean; timezone: string };
 export default function CareerPage() {
   const [milestones,setMilestones]=useState<Milestone[]>([]);
   const [reminders,setReminders]=useState<Reminder[]>([]);
@@ -15,6 +16,9 @@ export default function CareerPage() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const [notificationPrefs,setNotificationPrefs]=useState<NotificationPreferences>({email_enabled:false,push_enabled:false,timezone:"UTC"});
+  const [notificationBusy,setNotificationBusy]=useState(false);
+  const [notificationMessage,setNotificationMessage]=useState("");
 
   const load=useCallback(async()=>{
     try{
@@ -34,6 +38,31 @@ export default function CareerPage() {
     }catch(err){setError(err instanceof Error?err.message:"Could not load career goals.");}
   },[]);
   useEffect(()=>{void load();},[load]);
+
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/notifications/preferences").then(async response=>{
+      if(!response.ok) throw new Error("Notification settings are unavailable.");
+      const result=await response.json();
+      if(active && result.preferences) setNotificationPrefs(result.preferences);
+    }).catch(()=>{ if(active) setNotificationMessage("Sign in to configure notification delivery."); });
+    return()=>{active=false;};
+  },[]);
+
+  const saveNotificationPreferences=async()=>{
+    setNotificationBusy(true);setNotificationMessage("");
+    try{
+      const response=await fetch("/api/notifications/preferences",{
+        method:"PATCH",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(notificationPrefs),
+      });
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.error||"Could not save notification settings.");
+      setNotificationPrefs(result.preferences);
+      setNotificationMessage("Email reminder preference saved. Delivery begins after the provider is configured.");
+    }catch(err){setNotificationMessage(err instanceof Error?err.message:"Could not save notification settings.");}
+    finally{setNotificationBusy(false);}
+  };
 
   const progress=useMemo(()=>({done:milestones.filter(x=>x.completed_at).length,total:milestones.length}),[milestones]);
   const addMilestone=async(e:FormEvent<HTMLFormElement>)=>{
@@ -127,8 +156,20 @@ export default function CareerPage() {
             <button className="button button-dark" disabled={busy}>{busy?"Saving…":"Add reminder ＋"}</button>
           </form>
           {reminders.length===0?<p className="reminder-empty">No reminders yet.</p>:<div className="reminder-list">{reminders.map(item=><article className={"reminder-row "+(item.completed_at?"is-complete":"")} key={item.id}><button className="milestone-check" onClick={()=>void toggleReminder(item)} aria-label={item.completed_at?"Reopen reminder":"Complete reminder"}>{item.completed_at?"✓":""}</button><div><b>{item.title}</b><span>{new Date(item.remind_at).toLocaleString()}</span>{item.body&&<p>{item.body}</p>}</div><button className="milestone-delete" onClick={()=>void deleteReminder(item)} aria-label="Delete reminder">×</button></article>)}</div>}
-          <p className="reminder-disclaimer">Reminders are stored in your workspace. Email, push and background notifications are not enabled yet.</p>
+          <p className="reminder-disclaimer">Reminders are stored in your workspace. Email delivery is optional and can be disabled here.</p>
         </div>
+        <section className="jobs-list-panel career-reminders-panel">
+          <div className="dash-section-head"><div><h2>Notification preferences</h2><p>Choose whether FOGE may email you when a reminder is due.</p></div></div>
+          <div className="jobs-form">
+            <label className="notification-toggle"><input type="checkbox" checked={notificationPrefs.email_enabled} onChange={e=>setNotificationPrefs(current=>({...current,email_enabled:e.target.checked}))}/> Enable reminder emails</label>
+            <label>Time zone<select value={notificationPrefs.timezone} onChange={e=>setNotificationPrefs(current=>({...current,timezone:e.target.value}))}>
+              {["UTC","Asia/Kolkata","Asia/Dhaka","Asia/Singapore","Europe/London","Europe/Berlin","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","Australia/Sydney"].map(zone=><option key={zone} value={zone}>{zone}</option>)}
+            </select></label>
+            <button type="button" className="button button-primary jobs-save" disabled={notificationBusy} onClick={()=>void saveNotificationPreferences()}>{notificationBusy?"Saving…":"Save notification settings"}</button>
+            {notificationMessage&&<p className="reminder-empty" role="status">{notificationMessage}</p>}
+          </div>
+          <p className="reminder-disclaimer">Push delivery is not active yet. Email delivery requires the mail provider and scheduled job configuration.</p>
+        </section>
       </section>
     </main>
   </div>;
