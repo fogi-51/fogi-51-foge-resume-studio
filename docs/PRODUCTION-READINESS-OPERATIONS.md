@@ -35,8 +35,8 @@ The feature branch now contains:
 - A daily Vercel Cron schedule.
 - Email is opt-in by default; no existing user is opted in automatically.
 
-To activate email delivery, an administrator must:
-1. Apply migration `0012_notification_delivery.sql` to the intended Supabase environment after reviewing it.
+The additive migration `0012_notification_delivery` has been applied successfully to the connected Supabase project and verified in migration history. The `dispatch-push` Edge Function has also been deployed and reports ACTIVE. No notification delivery has been enabled yet because the provider and cron secrets are not configured. To activate email delivery, an administrator must:
+1. Confirm the already-applied migration is present in the intended Supabase environment.
 2. Configure the server-side Supabase service key, Resend API key, verified sender address and cron authorization secret in Vercel's protected environment settings. Never put these in source code or browser-visible variables.
 3. Confirm the Vercel plan supports the configured daily Cron schedule.
 4. Create a test reminder in the past for an account that explicitly opted in.
@@ -44,7 +44,7 @@ To activate email delivery, an administrator must:
 6. Invoke it again and verify the same reminder is not emailed twice.
 7. Test provider failure and retry behavior.
 
-Push groundwork is implemented on the feature branch: browser permission/subscription UI, authenticated subscription storage, service-worker display/click handling, and a Supabase Edge Function using VAPID-backed Web Push with expired-endpoint cleanup and an idempotent delivery ledger. It is not live yet. Apply the migration, deploy the Edge Function, configure VAPID and cron secrets privately, and test on real devices before claiming push delivery works.
+Push groundwork is implemented: browser permission/subscription UI, authenticated subscription storage, service-worker display/click handling, and the VAPID-backed Supabase Edge Function are deployed. The database migration is applied. It is not live yet because VAPID and cron secrets are not configured; configure them privately and test on real devices before claiming push delivery works.
 
 ## Vercel Preview and live route QA
 
@@ -85,3 +85,14 @@ A production release is blocked until:
 - Notification migration and provider setup are applied and verified, or notifications are explicitly removed from release scope.
 - PDF visual review and WCAG AA audit are signed off.
 - The owner explicitly approves merge and production deployment.
+
+
+## Current live execution status (2026-12-19)
+- Supabase project: additive migration `0012_notification_delivery` applied; migration history confirms it.
+- Supabase tables: notification preferences, push subscriptions and delivery ledger exist; all three have RLS enabled.
+- Supabase Edge Function: `dispatch-push` deployed and ACTIVE. Its custom cron secret and VAPID credentials are not configured, so it is not yet able to deliver.
+- Vercel: a Preview deployment for commit `c2e338ff88668601d6cb877f92987172b3d24472` reached READY. It is older than the current feature branch SHA, so it is not valid as the latest-commit Preview QA.
+- Vercel environment audit found only the four pre-existing AI/Supabase public configuration keys. No Resend API key, verified sender, service-role secret or cron secret is configured.
+- A new Preview deployment request for the latest fix commit was rejected with Vercel's daily free deployment API quota (402; retry after 24 hours). Do not claim latest-commit Preview QA passed.
+- The Gmail connector did not return a connected mailbox profile; no real signup/recovery email can be verified from the current connection.
+- Auth leaked-password protection remains disabled and is plan-gated on the connected Free project.
