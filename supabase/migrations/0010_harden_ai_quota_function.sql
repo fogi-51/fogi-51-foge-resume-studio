@@ -18,7 +18,7 @@ begin
   values (current_user_id, current_date, 1)
   on conflict (user_id, usage_date)
   do update set request_count = public.ai_usage.request_count + 1, updated_at = pg_catalog.now()
-  where public.ai_usage.request_count < pg_catalog.greatest(1, pg_catalog.least(max_per_day, 100));
+  where public.ai_usage.request_count < greatest(1, least(max_per_day, 100));
   return found;
 end;
 $$;
