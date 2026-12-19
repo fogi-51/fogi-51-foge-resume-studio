@@ -189,7 +189,9 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [ ] Test 360px, 390px, 768px, 1024px and 1440px viewports.
 - [x] Add Chromium, mobile Chromium, Firefox and WebKit Playwright projects (pending expanded-suite CI confirmation).
 - [x] Add basic automated checks for main landmarks, page headings and named form controls (pending expanded-suite CI confirmation).
-- [x] Add global visible keyboard focus and reduced-motion support.\n- [x] Add basic keyboard-focus E2E coverage and accessible names for repeatable builder textareas (expanded CI confirmation pending).\n- [ ] Add full WCAG/axe checks for contrast, focus order, keyboard navigation and screen-reader behavior.
+- [x] Add global visible keyboard focus and reduced-motion support.
+- [x] Add basic keyboard-focus E2E coverage and accessible names for repeatable builder textareas (expanded CI confirmation pending).
+- [ ] Add full WCAG/axe checks for contrast, focus order, keyboard navigation and screen-reader behavior.
 - [ ] Verify dialogs, dropdowns, forms, navigation and error messages with keyboard-only use.
 - [ ] Check touch target sizes, horizontal overflow and sticky/scrolling panels.
 - [ ] Perform a manual screen-reader pass on login, builder and dashboard.
@@ -205,7 +207,10 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [ ] Review dependency advisories for production and development dependencies separately.
 - [ ] Add branch protection and required CI checks to `main`.
 - [ ] Verify backups, migration order, monitoring and rollback procedure.
-- [x] Add additive notification-preference and private delivery-ledger migration (`0012_notification_delivery.sql`).\n- [x] Add per-account email opt-in and timezone settings UI/API. Email remains disabled by default.\n- [x] Add an authenticated cron endpoint for idempotent Resend reminder delivery and a daily Vercel Cron schedule. Provider credentials and migration are not yet configured/applied.\n- [ ] Add Web Push subscription capture, VAPID encryption/dispatch and device tests. Push delivery is not implemented yet.
+- [x] Add additive notification-preference and private delivery-ledger migration (`0012_notification_delivery.sql`).
+- [x] Add per-account email opt-in and timezone settings UI/API. Email remains disabled by default.
+- [x] Add an authenticated cron endpoint for idempotent Resend reminder delivery and a daily Vercel Cron schedule. Provider credentials and migration are not yet configured/applied.
+- [ ] Add Web Push subscription capture, VAPID encryption/dispatch and device tests. Push delivery is not implemented yet.
 
 **Exit gate:** production-build browser suite passes, no unresolved critical/high security issue, and rollback is documented.
 
