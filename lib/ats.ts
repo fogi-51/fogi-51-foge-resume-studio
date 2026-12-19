@@ -4,7 +4,7 @@ export type ATSAnalysis = {
 };
 
 const stopWords = new Set("about above after again against all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why will with you your yours yourself yourselves role company job work team experience skills ability strong including required preferred responsible candidate position looking seeking must would may etc".split(" "));
-const words = (value: string) => value.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g) || [];
+// Preserve common short technical keywords (C#, C++, Go) that ATS systems often expect.\nconst words = (value: string) => value.toLowerCase().match(/\\.net|c\\+\\+|c#|\\bgo\\b|[a-z][a-z0-9+#.-]{2,}/g) || [];
 
 /**
  * Normalize common English inflections so related forms such as
