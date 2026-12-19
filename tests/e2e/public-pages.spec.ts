@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { analyzeATS } from "../lib/ats";
 
 test.describe("public marketing and template experience", () => {
   test("homepage renders the primary value proposition and navigation", async ({ page }, testInfo) => {
@@ -184,3 +185,32 @@ test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }) 
   expect(pdf.toString("latin1")).toMatch(/\/Type\s*\/Page\b/);
 });
 
+
+test.describe("ATS analysis scoring", () => {
+  test("scores matching terms and standard resume sections deterministically", () => {
+    const result = analyzeATS(
+      "PROFESSIONAL SUMMARY\\nNetwork administrator with Windows Server and Active Directory skills.\\nPROFESSIONAL EXPERIENCE\\nManaged 25 servers and resolved 90% of tickets.\\nEDUCATION\\nDiploma in networking.\\nSKILLS\\nWindows Server, Active Directory, networking.",
+      "Network administrator required. Windows Server, Active Directory, networking, troubleshooting and cloud skills preferred."
+    );
+    expect(result.matched).toContain("networking");
+    expect(result.sectionScore).toBe(100);
+    expect(result.impactScore).toBeGreaterThan(0);
+    expect(result.score).toBeGreaterThan(0);
+    expect(result.missing).toContain("troubleshooting");
+  });
+
+  test("handles empty input safely", () => {
+    const result = analyzeATS("", "");
+    expect(result.score).toBe(0);
+    expect(result.wordCount).toBe(0);
+    expect(result.matched).toEqual([]);
+    expect(result.missing).toEqual([]);
+    expect(result.suggestions.length).toBeGreaterThan(0);
+  });
+
+  test("does not reward repeated job-description words as separate keywords", () => {
+    const one = analyzeATS("SKILLS\\nPython, SQL, Docker", "Python SQL Docker");
+    const repeated = analyzeATS("SKILLS\\nPython SQL Docker", "Python Python Python SQL SQL Docker Docker Docker");
+    expect(repeated.keywordScore).toBe(one.keywordScore);
+  });
+});
