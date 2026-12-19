@@ -6,3 +6,8 @@ out
 .vercel
 .DS_Store
 *.tsbuildinfo
+
+# Playwright artifacts
+playwright-report/
+test-results/
+blob-report/
