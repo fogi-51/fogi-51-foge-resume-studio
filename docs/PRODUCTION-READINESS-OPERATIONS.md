@@ -44,7 +44,7 @@ To activate email delivery, an administrator must:
 6. Invoke it again and verify the same reminder is not emailed twice.
 7. Test provider failure and retry behavior.
 
-Push delivery is not complete. The preference schema reserves the channel, but subscription capture, VAPID key management, encrypted Web Push dispatch, expiry cleanup and end-to-end device tests still need implementation and provider configuration. Do not show a working push toggle until those pieces exist.
+Push groundwork is implemented on the feature branch: browser permission/subscription UI, authenticated subscription storage, service-worker display/click handling, and a Supabase Edge Function using VAPID-backed Web Push with expired-endpoint cleanup and an idempotent delivery ledger. It is not live yet. Apply the migration, deploy the Edge Function, configure VAPID and cron secrets privately, and test on real devices before claiming push delivery works.
 
 ## Vercel Preview and live route QA
 
