@@ -12,7 +12,7 @@ type FormData = {
   summary: string; experience: string; education: string; skills: string;
   experienceEntries: string[]; educationEntries: string[];
 };
-type ResumeRecord = {
+type ResumeVersion = { id: string; name: string; target_role: string; content: string; created_at: string };\ntype ResumeRecord = {
   id: string; name: string; role: string; updated: string; template: string; data: FormData;
   sectionOrder?: string[]; hiddenSections?: string[]; ownerId?: string | null;
 };
@@ -42,7 +42,7 @@ function BuilderContent() {
   const [showDelete, setShowDelete] = useState(false);
   const [sectionOrder, setSectionOrder] = useState<string[]>(SECTION_ORDER);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);\n  const [versions, setVersions] = useState<ResumeVersion[]>([]);\n  const [versionBusy, setVersionBusy] = useState(false);\n  const [versionMessage, setVersionMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -156,6 +156,69 @@ function BuilderContent() {
     return () => window.clearTimeout(timeout);
   }, [form, template, hydrated, resumeId, router, sectionOrder, hiddenSections, userId]);
 
+  useEffect(() => {
+    let active = true;
+    const loadVersions = async () => {
+      if (!hydrated || !userId || !resumeId) {
+        setVersions([]);
+        return;
+      }
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.from("resume_versions")
+          .select("id,name,target_role,content,created_at")
+          .eq("user_id", userId).eq("name", resumeId)
+          .order("created_at", { ascending: false }).limit(12);
+        if (error) throw error;
+        if (active) setVersions((data || []) as ResumeVersion[]);
+      } catch {
+        if (active) setVersionMessage("Version history could not be loaded right now.");
+      }
+    };
+    void loadVersions();
+    return () => { active = false; };
+  }, [hydrated, userId, resumeId]);
+
+  const saveVersion = async () => {
+    if (!userId || !resumeId) {
+      setVersionMessage("Sign in and save this resume to your account before creating a version.");
+      return;
+    }
+    setVersionBusy(true);
+    setVersionMessage("");
+    try {
+      const supabase = createClient();
+      const label = new Date().toLocaleString();
+      const snapshot = JSON.stringify({ template, data: form, section_order: sectionOrder, hidden_sections: hiddenSections });
+      const { data, error } = await supabase.from("resume_versions").insert({
+        user_id: userId, name: resumeId, target_role: form.title || "", content: snapshot,
+      }).select("id,name,target_role,content,created_at").single();
+      if (error) throw error;
+      setVersions(current => [data as ResumeVersion, ...current].slice(0, 12));
+      setVersionMessage("Version saved · " + label);
+    } catch (err) {
+      setVersionMessage(err instanceof Error ? err.message : "Could not save this version.");
+    } finally {
+      setVersionBusy(false);
+    }
+  };
+
+  const restoreVersion = (version: ResumeVersion) => {
+    try {
+      const snapshot = JSON.parse(version.content) as {
+        template?: string; data?: FormData; section_order?: string[]; hidden_sections?: string[];
+      };
+      if (!snapshot.data || typeof snapshot.data !== "object") throw new Error("Invalid snapshot");
+      setForm({ ...blank, ...snapshot.data });
+      setTemplate(snapshot.template || "atlas");
+      setSectionOrder(Array.isArray(snapshot.section_order) ? snapshot.section_order.filter(key => SECTION_ORDER.includes(key)) : SECTION_ORDER);
+      setHiddenSections(Array.isArray(snapshot.hidden_sections) ? snapshot.hidden_sections.filter(key => SECTION_ORDER.includes(key)) : []);
+      setVersionMessage("Version restored. Your current draft will autosave shortly.");
+    } catch {
+      setVersionMessage("This saved version could not be restored.");
+    }
+  };
+
   const active = useMemo(() => templates.find(item => item.id === template) || templates[0], [template]);
   const update = (key: keyof FormData, value: string) => setForm(current => ({ ...current, [key]: value }));
   const updateEntry = (key: "experienceEntries" | "educationEntries", index: number, value: string) =>
@@ -231,6 +294,21 @@ function BuilderContent() {
         <p className="layout-help">Choose what appears on your resume and arrange the sections in your preferred order.</p>
         <div className="section-layout-list">{sectionOrder.map((key, index) => <div className="section-layout-row" key={key}><span className="section-layout-name">{SECTION_LABELS[key]}</span><div className="section-layout-actions"><button type="button" onClick={() => moveSection(key, -1)} disabled={index === 0} aria-label={"Move " + SECTION_LABELS[key] + " up"}>↑</button><button type="button" onClick={() => moveSection(key, 1)} disabled={index === sectionOrder.length - 1} aria-label={"Move " + SECTION_LABELS[key] + " down"}>↓</button><button type="button" className={hiddenSections.includes(key) ? "is-hidden" : ""} onClick={() => toggleSection(key)}>{hiddenSections.includes(key) ? "Show" : "Hide"}</button></div></div>)}</div>
         <div className="editor-bottom-actions"><button className="button button-dark full-button" onClick={() => window.print()}>Save as PDF ↗</button>{resumeId && <button className="delete-resume" onClick={() => setShowDelete(true)}>Delete this resume</button>}</div>
+        <section className="version-history-panel">
+          <div className="editor-section-title">05 <b>VERSION HISTORY</b></div>
+          <p className="layout-help">Save a named restore point before major edits. The latest 12 snapshots are kept.</p>
+          <button type="button" className="button button-outline full-button" onClick={() => void saveVersion()} disabled={versionBusy}>
+            {versionBusy ? "Saving version…" : "＋ Save current version"}
+          </button>
+          {versionMessage && <p className="reminder-empty" role="status">{versionMessage}</p>}
+          {versions.length > 0 && <div className="reminder-list">{versions.map(version => (
+            <article className="reminder-row" key={version.id}>
+              <div><b>{version.target_role || "Resume snapshot"}</b><span>{new Date(version.created_at).toLocaleString()}</span></div>
+              <button type="button" className="button button-outline small-button" onClick={() => restoreVersion(version)}>Restore</button>
+            </article>
+          ))}</div>}
+          {!userId && <p className="reminder-empty">Account sign-in is required for cloud version history.</p>}
+        </section>
         <p className="local-note">Unsigned drafts stay in this browser. When signed in, drafts sync to your private account.</p>
       </aside>
       <main className="preview-panel">
