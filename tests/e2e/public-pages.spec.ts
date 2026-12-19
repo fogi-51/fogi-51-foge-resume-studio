@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public marketing and template experience", () => {
-  test("homepage renders the primary value proposition and navigation", async ({ page }) => {
+  test("homepage renders the primary value proposition and navigation", async ({ page }, testInfo) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /your work deserves a better story/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /explore templates/i }).first()).toBeVisible();
+    if (testInfo.project.name === "mobile-chromium") {
+      await page.getByRole("button", { name: "Toggle navigation" }).click();
+    }
     await expect(page.getByRole("link", { name: /open studio/i })).toBeVisible();
   });
 
