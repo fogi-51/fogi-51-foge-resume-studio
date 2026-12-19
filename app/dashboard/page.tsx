@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
 
 type Resume = { id: string; name: string; role: string; updated: string; template: string };
@@ -20,7 +20,7 @@ export default function Dashboard() {
       {resumes.length === 0 ? <div className="empty-state"><div className="empty-icon">▤</div><h3>Your next opportunity deserves a great resume.</h3><p>Start with a template. Add your experience. Make it yours.</p><button className="button button-dark" onClick={createResume}>Create your first resume <span>↗</span></button></div> :
         <div className="resume-list">{resumes.map(r => <Link className="resume-row" href={"/builder?id="+r.id} key={r.id}><div className="mini-doc"><b>{r.name.slice(0,1).toUpperCase()}</b><i/><i/><i/></div><div className="resume-info"><b>{r.name}</b><span>{r.role}</span></div><span className="resume-template">{templates.find(t=>t.id===r.template)?.name ?? "Atlas"} template</span><span className="resume-updated">{r.updated}</span><span>↗</span></Link>)}</div>}
       <div className="dash-section-head template-head"><div><h2>A good place to begin</h2><p>Choose a layout that fits the story you want to tell.</p></div><Link className="text-link" href="/templates">View all templates →</Link></div>
-      <div className="template-preview-grid">{templates.slice(0,3).map(t=><Link className="template-preview" href="/templates" key={t.id}><div className="template-paper" style={{"--accent":t.accent} as React.CSSProperties}><div className="paper-title">YOUR NAME</div><div className="paper-subtitle">YOUR PROFESSIONAL TITLE</div><div className="paper-rule"/><i/><i/><i className="short"/><b>EXPERIENCE</b><i/><i/><i className="short"/></div><b>{t.name}</b><span>{t.category} · Resume template</span></Link>)}</div>
+      <div className="template-preview-grid">{templates.slice(0,3).map(t=><Link className="template-preview" href="/templates" key={t.id}><div className="template-paper" style={{"--accent":t.accent} as CSSProperties}><div className="paper-title">YOUR NAME</div><div className="paper-subtitle">YOUR PROFESSIONAL TITLE</div><div className="paper-rule"/><i/><i/><i className="short"/><b>EXPERIENCE</b><i/><i/><i className="short"/></div><b>{t.name}</b><span>{t.category} · Resume template</span></Link>)}</div>
       </section>
     </main>
   </div>;
