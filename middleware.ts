@@ -31,6 +31,8 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const protectedPath = request.nextUrl.pathname.startsWith("/dashboard") || request.nextUrl.pathname.startsWith("/builder");
+  const loginPath = request.nextUrl.pathname === "/login";
+  if (!protectedPath && !loginPath) return response;
 
   if (!user && protectedPath) {
     const login = request.nextUrl.clone();
@@ -39,7 +41,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
-  if (user && request.nextUrl.pathname === "/login") {
+  if (user && loginPath) {
     const dashboard = request.nextUrl.clone();
     dashboard.pathname = "/dashboard";
     dashboard.search = "";
