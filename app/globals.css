@@ -370,3 +370,75 @@
 /* Visible keyboard focus for every interactive control. */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #147d78;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* ATS upload workflow, visual score chart and issue report */
+.ats-upload-zone{min-height:190px;border:1.5px dashed #cbd9d0;border-radius:8px;background:#f9fbf9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;transition:border-color .18s,background .18s;margin-bottom:15px}
+.ats-upload-zone.is-dragging{border-color:#398d77;background:#edf7f1}
+.ats-upload-zone.is-uploading{opacity:.7;pointer-events:none}
+.ats-upload-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#e9f3ec;color:#28796b;font-size:23px;font-weight:500}
+.ats-upload-zone>b{font-size:11px;color:#34443a}
+.ats-upload-zone>span{font-size:8px;color:#8a978f}
+.ats-upload-button{font-size:9px!important;padding:8px 14px!important;margin-top:3px}
+.ats-uploaded-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dcebe1;border-radius:6px;background:#f5faf6;margin:0 0 14px}
+.ats-uploaded-file>span{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#e1f1e7;color:#287355;font-size:12px}
+.ats-uploaded-file>div{display:grid;gap:3px;min-width:0;flex:1}
+.ats-uploaded-file b{font-size:9px;color:#34443a;overflow-wrap:anywhere}
+.ats-uploaded-file small{font-size:8px;color:#829087}
+.ats-uploaded-file button{border:0;background:none;color:#a15b52;font-size:8px}
+.ats-manual-divider{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:#a0aaa3;font-size:7px;font-weight:700;letter-spacing:.1em}
+.ats-manual-divider:before,.ats-manual-divider:after{content:"";height:1px;background:#edf1ed;flex:1}
+.ats-field-help{font-size:9px;line-height:1.7;color:#7f8c83;margin:-7px 0 13px}
+.ats-job-textarea{min-height:390px}
+.ats-action-note{font-size:8px;line-height:1.7;color:#9aa69e;margin:10px 0 0}
+.ats-result-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:18px 0 2px}
+.ats-result-heading h2{font-size:23px;letter-spacing:-.035em;margin:6px 0}
+.ats-result-heading p{font-size:9px;color:#829087;margin:0}
+.ats-result-heading .button{font-size:8px;padding:8px 11px;white-space:nowrap}
+.ats-results-overview{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.1fr);gap:14px}
+.ats-score-card{min-height:190px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #e5ece7;border-radius:8px;padding:22px}
+.ats-score-copy{min-width:0}
+.ats-score-copy h3{font-size:17px;line-height:1.35;letter-spacing:-.025em;margin:9px 0 6px;color:#2c3b32}
+.ats-score-copy p{font-size:9px;line-height:1.65;color:#829087;margin:0}
+.ats-score-footnote{display:block;font-size:7px;color:#a1aaa4;margin-top:14px}
+.ats-score-chart{width:116px;height:116px;position:relative;flex:none}
+.ats-score-chart svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ats-chart-track,.ats-chart-value{fill:none;stroke-width:9}
+.ats-chart-track{stroke:#edf2ee}
+.ats-chart-value{stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ats-score-number{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ats-score-number b{font-size:29px;line-height:1;color:#26372e;letter-spacing:-.05em}
+.ats-score-number span{font-size:8px;color:#8b978f;margin-top:4px}
+.ats-breakdown-card{background:#fff;border:1px solid #e5ece7;border-radius:8px;padding:18px 20px;display:grid;align-content:center;gap:14px}
+.ats-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:3px}
+.ats-panel-heading h3{font-size:13px;color:#2b3b32;margin:0}
+.ats-panel-heading>span,.ats-panel-heading>div>p{font-size:8px;color:#9aa69e;margin:4px 0 0}
+.ats-breakdown-card .ats-breakdown-item>div:first-child{font-size:9px;color:#728077;margin-bottom:7px}
+.ats-bar-track{height:7px;background:#edf2ee;border-radius:20px;overflow:hidden}
+.ats-bar-track i{height:100%;display:block;border-radius:20px;transition:width .4s ease}
+.ats-issue-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:8px;color:#849188;padding:4px 2px}
+.ats-issue-summary>b{color:#68766d;font-weight:600}
+.ats-issue-summary .ats-words-reviewed{margin-left:auto;color:#9aa69e}
+.ats-issues-panel{padding:20px}
+.ats-issues-panel>.ats-panel-heading{margin-bottom:14px}
+.ats-issues-panel>.ats-panel-heading>span{border-radius:20px;background:#f1f4f1;padding:5px 8px;white-space:nowrap}
+.ats-issue-list{display:grid}
+.ats-issue{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid #edf1ed}
+.ats-issue-marker{width:27px;height:27px;border-radius:7px;background:#f2f6f2;color:#728077;display:grid;place-items:center;font-size:8px;font-weight:700}
+.ats-issue-content{min-width:0}
+.ats-issue-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ats-issue-category{font-size:8px;color:#8b978f}
+.ats-severity{font-size:7px;font-weight:700;padding:4px 7px;border-radius:20px}
+.severity-high{background:#fbefed;color:#a74f49}
+.severity-medium{background:#fbf4e9;color:#9a7135}
+.severity-low{background:#eff3ef;color:#6f7d73}
+.ats-issue-content h4{font-size:11px;color:#2b3b32;margin:8px 0 4px}
+.ats-issue-content>p{font-size:9px;line-height:1.7;color:#78857c;margin:0}
+.ats-recommendation{display:grid;gap:4px;margin-top:9px;padding:10px 12px;border-left:2px solid #8ab7a5;background:#f7faf7;border-radius:0 5px 5px 0}
+.ats-recommendation>b{font-size:8px;color:#397767}
+.ats-recommendation>span{font-size:8px;line-height:1.7;color:#68766d}
+.ats-count-pill{display:inline-flex;vertical-align:middle;margin-left:5px;border-radius:20px;padding:3px 7px;background:#f0f4f0;color:#78867c;font-size:8px}
+.ats-keywords-grid .jobs-list-panel h3{font-size:12px;color:#2b3b32;margin:0 0 12px}
+.ats-report-disclaimer{font-size:8px;line-height:1.7;color:#9aa69e;margin:0 0 8px}
+@media(max-width:900px){.ats-results-overview{grid-template-columns:1fr}.ats-job-textarea{min-height:300px}}
+@media(max-width:700px){.ats-result-heading{align-items:flex-start;flex-direction:column}.ats-result-heading .button{align-self:flex-start}.ats-score-card{padding:16px}.ats-score-chart{width:100px;height:100px}.ats-issues-panel{padding:15px}.ats-issue{grid-template-columns:24px minmax(0,1fr);gap:9px}.ats-issue-marker{width:23px;height:23px}.ats-issue-summary .ats-words-reviewed{width:100%;margin-left:0}.ats-upload-zone{min-height:170px}}
