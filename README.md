@@ -36,14 +36,20 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in you
 - Protected dashboard and builder routes
 - Resume library search, duplicate and delete actions
 - Browser print-to-PDF workflow
+- Job application tracker with stages and follow-up dates
+- Interview session planner and reusable answer bank
+- Career milestone and in-app reminder planner
+- Cover letter editor and private document library
+- Rule-based ATS match estimate with transparent scoring
+- FOGE AI Writer endpoint wired to the FreeLLMAPI gateway, with a per-account daily quota and server-only credentials
 - Database migration with per-user RLS for resume records
 - CI checks for ESLint, production dependency audit, TypeScript and production build
 
-**Important limitations:** Cloud sync requires the configured Supabase Auth email flow and the Vercel environment variables. Existing browser-only drafts remain local until opened and saved while signed in. The export action uses the browser print dialog; dedicated PDF generation and automated visual/export testing remain future quality gates. AI writing, ATS analysis and career modules are not yet implemented. The Auth security advisor still flags leaked-password protection as disabled; this setting must be enabled in the Supabase Auth dashboard before public account registration is treated as fully production-hardened.
+**Important limitations:** Cloud sync requires the configured Supabase Auth email flow and the Vercel environment variables. Existing browser-only drafts remain local until opened and saved while signed in. The export action uses the browser print dialog; dedicated PDF generation and automated visual/export testing remain future quality gates. The AI Writer UI and authenticated server endpoint are implemented, but generation remains disabled until the server-side `AI_API_KEY` is added to Vercel. AI generation is limited to 20 requests per account per day. The ATS analyzer is a rule-based estimate, not a third-party ATS score. The Auth security advisor still flags leaked-password protection as disabled; this setting must be enabled in the Supabase Auth dashboard before public account registration is treated as fully production-hardened. The Supabase Auth redirect allowlist must also include the active Vercel preview and final production origins.
 
 ## Database
 
-The Supabase migrations are in `supabase/migrations/`. Migration `0007_resume_builder.sql` creates the account-owned `public.resumes` table with RLS. Migration `0008_lock_down_public_table_grants.sql` removes excessive table privileges from `anon` and limits authenticated access to CRUD on the 14 user-owned workspace tables. All 14 public tables were verified to have RLS enabled.
+The Supabase migrations are in `supabase/migrations/`. Migration `0007_resume_builder.sql` creates the account-owned `public.resumes` table with RLS. Migration `0008_lock_down_public_table_grants.sql` removes excessive table privileges from `anon` and limits authenticated access to CRUD on the 14 user-owned workspace tables. Migration `0009_ai_usage_quota.sql` adds a private usage table and a controlled daily-quota function for AI generation. All 14 original workspace tables were verified to have RLS enabled; the AI usage table also has RLS and no direct client table grants.
 
 ## Release safety
 
