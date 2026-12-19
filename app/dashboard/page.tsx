@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { templates } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/client";
+import { mergeCloudAndLocalResumes, toResumeUpsertRows } from "@/lib/resume-sync";
 
 type Resume = { id: string; name: string; role: string; updated: string; template: string; data?: Record<string, unknown>; sectionOrder?: string[]; hiddenSections?: string[] };
 const STORAGE_KEY = "foge-resumes";
@@ -39,10 +40,17 @@ export default function Dashboard() {
           hiddenSections: item.hidden_sections as string[],
         }));
         const cloudIds = new Set(cloud.map(item => item.id));
+        const deviceOnly = local.filter(item => !cloudIds.has(item.id));
+        let migrationFailed = false;
+        if (deviceOnly.length) {
+          const { error: syncError } = await supabase.from("resumes")
+            .upsert(toResumeUpsertRows(deviceOnly, user.id), { onConflict: "id" });
+          migrationFailed = Boolean(syncError);
+        }
         if (active) {
           setAccountEmail(user.email || "");
-          setResumes([...cloud, ...local.filter(item => !cloudIds.has(item.id))]);
-          setStorageState("Cloud sync enabled");
+          setResumes(mergeCloudAndLocalResumes(cloud, deviceOnly));
+          setStorageState(migrationFailed ? "Cloud sync needs attention" : "Cloud sync enabled");
         }
       } catch {
         if (active) setStorageState("Device drafts");
@@ -62,11 +70,24 @@ export default function Dashboard() {
     setResumes(next);
     window.location.href = "/builder?id=" + item.id;
   };
-  const duplicateResume = (item: Resume) => {
+  const duplicateResume = async (item: Resume) => {
     const copy = { ...item, id: crypto.randomUUID(), name: item.name + " (Copy)", updated: "Just now" };
     const next = [copy, ...resumes];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setResumes(next);
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (user) {
+        const { error } = await supabase.from("resumes")
+          .upsert(toResumeUpsertRows([copy], user.id), { onConflict: "id" });
+        if (error) throw error;
+      }
+    } catch {
+      setWorkspaceError("The copy is saved on this device, but could not be synced to your account yet.");
+      setStorageState("Cloud sync needs attention");
+    }
   };
   const deleteResume = async (id: string) => {
     const item = resumes.find(resume => resume.id === id);
