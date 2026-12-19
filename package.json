@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "15.5.31",
@@ -22,7 +23,8 @@
     "eslint": "^9.28.0",
     "eslint-config-next": "15.5.31",
     "typescript": "^5.8.3",
-    "@eslint/eslintrc": "3.3.3"
+    "@eslint/eslintrc": "3.3.3",
+    "@playwright/test": "^1.57.0"
   },
   "overrides": {
     "postcss": "8.5.35"

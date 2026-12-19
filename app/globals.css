@@ -356,3 +356,13 @@
 .ai-output>p{border-top:1px solid #edf1ed;padding-top:12px;color:#9aa69e;font-size:8px;line-height:1.6}
 @media(max-width:1000px){.ai-writer-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.ai-writer-content .welcome-row{align-items:flex-start}.ai-writer-grid>.jobs-form-card,.ai-output-panel{padding:15px}.ai-task-list{grid-template-columns:1fr}}
+
+
+/* Print pagination safeguards for resume export */
+@media print{
+  .resume-live section{break-inside:avoid;page-break-inside:avoid}
+  .resume-live .live-header{break-after:avoid-page;page-break-after:avoid}
+  .resume-live h1,.resume-live h2,.resume-live h3{break-after:avoid-page;page-break-after:avoid}
+  .resume-live p{orphans:3;widows:3}
+  .resume-live .resume-footer-mark{break-inside:avoid;page-break-inside:avoid}
+}
