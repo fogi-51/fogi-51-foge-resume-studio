@@ -8,8 +8,8 @@ test.describe("public marketing and template experience", () => {
     await expect(page.getByRole("link", { name: /open studio/i })).toBeVisible();
   });
 
-  test("mobile navigation exposes and toggles its expanded state", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "Mobile viewport only");
+  test("mobile navigation exposes and toggles its expanded state", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chromium", "Mobile viewport only");
     await page.goto("/");
     const toggle = page.getByRole("button", { name: "Toggle navigation" });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
