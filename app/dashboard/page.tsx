@@ -18,6 +18,7 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
   const [accountId, setAccountId] = useState<string | null>(null);
+  const [pendingLocalDrafts, setPendingLocalDrafts] = useState(0);
   const [storageState, setStorageState] = useState("Loading workspace…");
   const [workspaceError, setWorkspaceError] = useState("");
   useEffect(() => {
@@ -33,6 +34,7 @@ export default function Dashboard() {
         if (!user) {
           if (active) {
             setAccountId(null);
+            setPendingLocalDrafts(0);
             setResumes(getVisibleLocalResumes(local, null));
             setStorageState("Device drafts");
           }
@@ -60,12 +62,14 @@ export default function Dashboard() {
         if (active) {
           setAccountEmail(user.email || "");
           setAccountId(user.id);
+          setPendingLocalDrafts(getVisibleLocalResumes(local, null).length);
           setResumes(mergeCloudAndLocalResumes(cloud, ownLocal));
           setStorageState(migrationFailed ? "Cloud sync needs attention" : "Cloud sync enabled");
         }
       } catch {
         if (active) {
           setResumes(getVisibleLocalResumes(local, resolvedUserId));
+          setPendingLocalDrafts(resolvedUserId ? getVisibleLocalResumes(local, null).length : 0);
           setStorageState("Device drafts");
         }
       }
@@ -103,6 +107,32 @@ export default function Dashboard() {
       setStorageState("Cloud sync needs attention");
     }
   };
+  const importDeviceDrafts = async () => {
+    if (!accountId) return;
+    const guestDrafts = getVisibleLocalResumes(readResumes(), null);
+    if (!guestDrafts.length) { setPendingLocalDrafts(0); return; }
+    if (!window.confirm("Import " + guestDrafts.length + " device-only draft(s) into the currently signed-in account? Older drafts may not be linked to an account yet.")) return;
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user || user.id !== accountId) throw authError || new Error("The signed-in account changed.");
+      const { error } = await supabase.from("resumes")
+        .upsert(toResumeUpsertRows(guestDrafts, user.id), { onConflict: "id" });
+      if (error) throw error;
+      const imported = guestDrafts.map(item => ({ ...item, ownerId: user.id }));
+      const importedIds = new Set(imported.map(item => item.id));
+      const all = readResumes();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...all.filter(item => !importedIds.has(item.id)), ...imported]));
+      setResumes(current => mergeCloudAndLocalResumes(current, imported));
+      setPendingLocalDrafts(0);
+      setStorageState("Cloud sync enabled");
+      setWorkspaceError("");
+    } catch {
+      setWorkspaceError("Device drafts were not imported. They remain unchanged on this device.");
+      setStorageState("Cloud sync needs attention");
+    }
+  };
+
   const deleteResume = async (id: string) => {
     const item = resumes.find(resume => resume.id === id);
     if (!item || !window.confirm("Delete " + item.name + "? This cannot be undone.")) return;
@@ -140,6 +170,10 @@ export default function Dashboard() {
       <header className="dash-top"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-right"><span className="status-pill"><i/> {storageState}</span>{accountEmail && <span className="account-email">{accountEmail}</span>}<button className="signout-button" onClick={signOut}>Sign out</button><span className="user-avatar">F</span></div></header>
       <section className="dash-content">
         {workspaceError && <p className="jobs-message error" role="alert">{workspaceError}</p>}
+        {accountId && pendingLocalDrafts > 0 && <div className="jobs-message" role="status">
+          <span>{pendingLocalDrafts} older device-only draft(s) are kept separate from this account.</span>
+          <button className="button button-outline small-button" onClick={importDeviceDrafts}>Import device drafts</button>
+        </div>}
         <div className="welcome-row"><div><div className="eyebrow">YOUR CAREER WORKSPACE</div><h1>Good things start with a plan.</h1><p>Build your story, keep your progress in one place, and move forward with purpose.</p></div><button className="button button-primary" onClick={createResume}>＋ Create resume</button></div>
         <div className="stats-grid"><article className="stat-card"><span>RESUMES CREATED</span><b>{resumes.length.toString().padStart(2,"0")}</b><small>Your career documents</small></article><article className="stat-card"><span>TEMPLATES AVAILABLE</span><b>06</b><small>Distinct visual styles</small></article><article className="stat-card"><span>CAREER WORKSPACE</span><b>01</b><small>One place to get organised</small></article></div>
         <div className="dash-section-head"><div><h2>Your resumes</h2><p>Open a draft, make a copy or remove an old version.</p></div><Link className="text-link" href="/templates">Explore templates →</Link></div>
