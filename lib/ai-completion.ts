@@ -17,7 +17,7 @@ export type CompletionResult =
 export async function requestAICompletion(input: CompletionInput): Promise<CompletionResult> {
   const fetcher = input.fetcher || fetch;
   try {
-    const response = await fetcher(input.baseUrl.replace(/\\/+$/, "") + "/chat/completions", {
+    const response = await fetcher(input.baseUrl.replace(/\/+$/, "") + "/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
