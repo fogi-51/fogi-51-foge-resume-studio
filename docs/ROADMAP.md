@@ -210,7 +210,8 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [x] Add additive notification-preference and private delivery-ledger migration (`0012_notification_delivery.sql`).
 - [x] Add per-account email opt-in and timezone settings UI/API. Email remains disabled by default.
 - [x] Add an authenticated cron endpoint for idempotent Resend reminder delivery and a daily Vercel Cron schedule. Provider credentials and migration are not yet configured/applied.
-- [x] Add browser subscription capture, VAPID-backed Edge Function dispatch, service-worker notification display and click handling.\n- [ ] Apply migration, deploy Edge Function, configure VAPID secrets and run real device delivery/expiry tests.
+- [x] Add browser subscription capture, VAPID-backed Edge Function dispatch, service-worker notification display and click handling.
+- [ ] Apply migration, deploy Edge Function, configure VAPID secrets and run real device delivery/expiry tests.
 
 **Exit gate:** production-build browser suite passes, no unresolved critical/high security issue, and rollback is documented.
 
@@ -254,7 +255,8 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - Added an authenticated preference API and Career page opt-in controls for reminder email and timezone.
 - Added a cron-only Resend email delivery endpoint with idempotency tracking and per-user timezone formatting.
 - Added a daily Vercel Cron definition. The migration has NOT been applied to the live database; the Resend sender/API credentials and cron secret have NOT been configured.
-- [x] Add per-device browser push registration, authenticated subscription storage, service-worker display/click behavior, and a VAPID-backed Supabase Edge Function with expired endpoint cleanup and idempotent delivery tracking.\n- [ ] Apply migration, deploy the Edge Function, configure VAPID/cron secrets privately, and verify real device delivery. Do not call push live until this gate passes.
+- [x] Add per-device browser push registration, authenticated subscription storage, service-worker display/click behavior, and a VAPID-backed Supabase Edge Function with expired endpoint cleanup and idempotent delivery tracking.
+- [ ] Apply migration, deploy the Edge Function, configure VAPID/cron secrets privately, and verify real device delivery. Do not call push live until this gate passes.
 
 ### Accessibility and PDF
 - Repeatable experience and education fields now have explicit accessible names.
