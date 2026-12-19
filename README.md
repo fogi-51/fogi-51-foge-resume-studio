@@ -1,2 +1,36 @@
-# fogi-51-foge-resume-studio
-Resume Studio
+# FOGE Resume Studio
+
+A resume-building workspace designed as the first module of an expandable career platform.
+
+## Product direction
+
+**Option C: Resume Studio + Expandable Career Platform.** The first release focuses on resume creation, template selection and a live editor. Later phases expand into AI writing, ATS analysis, job matching, application tracking and interview preparation.
+
+## Stack
+
+- Next.js 15 App Router
+- React 19
+- TypeScript
+- Custom responsive CSS
+- Supabase integration planned for authentication and cloud persistence
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
+
+## Current implementation status
+
+- Marketing landing page
+- Workspace dashboard
+- Six resume template previews and category filters
+- Resume editor with live preview
+- Browser-local draft persistence
+
+**Important:** The current browser-local persistence is an early development foundation, not multi-device or account-backed storage. Authentication, Supabase persistence, AI services, ATS analysis, PDF export and career modules are planned phases and are not represented as complete.
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md).
