@@ -161,3 +161,25 @@
 .section-layout-actions button:hover:not(:disabled){border-color:#9fc5b5;color:#176f67;background:#f0f7f3}
 .section-layout-actions button:disabled{opacity:.35;cursor:not-allowed}
 .section-layout-actions button.is-hidden{color:#9a5a45;background:#fbf3ef;border-color:#f0dfd7}
+
+
+/* Account access */
+.auth-page{min-height:100vh;background:#f7faf7;display:flex;flex-direction:column;align-items:center;padding:34px 20px}
+.auth-brand{align-self:flex-start;margin-left:max(0px,calc((100vw - 1080px)/2))}
+.auth-card{width:min(100%,430px);margin:auto;background:#fff;border:1px solid #e5ece7;border-radius:12px;padding:34px;box-shadow:0 20px 70px #1b3b2d0b}
+.auth-card h1{font-family:var(--serif);font-size:38px;font-weight:500;letter-spacing:-.04em;margin:15px 0 8px}
+.auth-lede{font-size:11px;line-height:1.8;color:#7b8982;margin:0 0 23px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f3f6f3;padding:4px;border-radius:6px;margin-bottom:20px}
+.auth-tabs button{border:0;background:transparent;color:#7b8982;border-radius:4px;padding:10px;font-size:10px;font-weight:600}
+.auth-tabs button.active{background:#fff;color:#176f67;box-shadow:0 1px 4px #172c2412}
+.auth-form{display:grid;gap:14px}
+.auth-form label{display:grid;gap:7px;color:#53635a;font-size:10px;font-weight:600}
+.auth-form input{width:100%;height:42px;border:1px solid #dfe8e2;border-radius:5px;padding:0 12px;outline:none;font-size:11px;color:#182522;background:#fff}
+.auth-form input:focus{border-color:#62a99a;box-shadow:0 0 0 3px #e9f5ef}
+.auth-submit{width:100%;margin-top:5px}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-error,.auth-success{font-size:10px;line-height:1.6;padding:10px 12px;border-radius:5px;margin:0}
+.auth-error{color:#9b3939;background:#fbefef}
+.auth-success{color:#246d4d;background:#edf7ef}
+.auth-privacy{font-size:9px;line-height:1.7;color:#9aa69f;text-align:center;margin:19px 0 0}
+.auth-footer{font-size:9px;color:#9aa69f;padding:18px 0}
