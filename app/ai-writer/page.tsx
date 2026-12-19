@@ -44,13 +44,19 @@ export default function AIWriterPage(){
  useEffect(()=>{void load();},[load]);
  const selectResume=(id:string)=>{setSelectedId(id);const item=resumes.find(x=>x.id===id);if(item)setSource(toText(item.data||{}));setOutput("");setError("");};
  const generate=async()=>{
-  setBusy(true);setError("");setNotice("");setOutput("");
+  setError("");setNotice("");setOutput("");
+  if(source.trim().length<30){setError("Add at least 30 characters of resume content before generating.");return;}
+  if(task==="cover_letter"&&!jobDescription.trim()){setError("Add the target job description for a tailored cover letter.");return;}
+  setBusy(true);
   try{
    const response=await fetch("/api/ai/resume",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task,text:source,jobDescription})});
-   const data=await response.json();
-   if(!response.ok)throw new Error(data.error||"Generation failed.");
-   setOutput(data.output);setModel(data.model||"FOGE AI");
-  }catch(err){setError(err instanceof Error?err.message:"Could not generate content.");}
+   let data:{error?:string;output?:string;model?:string};
+   try{data=await response.json() as {error?:string;output?:string;model?:string};}
+   catch{throw new Error("The AI service returned an unexpected response. Please try again later.");}
+   if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"Generation failed. Please try again.");
+   if(typeof data.output!=="string"||!data.output.trim())throw new Error("The AI service returned an empty response. Please try again.");
+   setOutput(data.output.trim());setModel(typeof data.model==="string"&&data.model?data.model:"FOGE AI");
+  }catch(err){setError(err instanceof Error?err.message:"Could not generate content. Please try again.");}
   finally{setBusy(false);}
  };
  const copy=async()=>{try{await navigator.clipboard.writeText(output);setNotice("Generated content copied.");}catch{setError("Clipboard access is unavailable in this browser.");}};
