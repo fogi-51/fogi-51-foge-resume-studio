@@ -260,7 +260,7 @@ test.describe("authentication request handling", () => {
     await page.getByLabel("Password").fill("Wrong-Password-2026!");
     await page.getByRole("button", { name: /sign in to workspace/i }).click();
     await expect(page.getByRole("alert")).toContainText(/invalid login credentials/i);
-    await expect(page).toHaveURL(/\\/login$/);
+    await expect(page).toHaveURL(/\/login$/);
   });
 });
 
