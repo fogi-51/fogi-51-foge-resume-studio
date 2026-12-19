@@ -1,0 +1,4 @@
+project_id = "foge-resume-studio"
+
+[functions.dispatch-push]
+verify_jwt = false
