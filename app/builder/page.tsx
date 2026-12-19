@@ -135,8 +135,7 @@ function BuilderContent() {
             const supabase = createClient();
             const { error } = await supabase.from("resumes").upsert({
               id, user_id: userId, name: current.name, target_role: current.role,
-              template, data: form, section_order: sectionOrder, hidden_sections: hiddenSections,
-              updated_at: new Date().toISOString()
+              template, data: form, section_order: sectionOrder, hidden_sections: hiddenSections
             }, { onConflict: "id" });
             if (error) throw error;
           }
