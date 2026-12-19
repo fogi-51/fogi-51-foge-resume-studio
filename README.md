@@ -27,9 +27,11 @@ npm run dev
 - Workspace dashboard
 - Six resume template previews and category filters
 - Resume editor with live preview
-- Browser-local draft persistence
+- Browser-local autosave for resume drafts
+- Resume library search, duplicate and delete actions
+- Browser print-to-PDF export workflow
 
-**Important:** The current browser-local persistence is an early development foundation, not multi-device or account-backed storage. Authentication, Supabase persistence, AI services, ATS analysis, PDF export and career modules are planned phases and are not represented as complete.
+**Important:** The current browser-local persistence is an early development foundation, not multi-device or account-backed storage. Print-to-PDF uses the browser print dialog; dedicated PDF rendering is a later quality gate. Authentication, Supabase persistence, AI services, ATS analysis, PDF export and career modules are planned phases and are not represented as complete.
 
 ## Roadmap
 
