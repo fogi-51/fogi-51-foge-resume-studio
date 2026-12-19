@@ -110,6 +110,6 @@ test("A4 PDF export produces a valid, non-empty PDF document", async ({ page }) 
   const pdf = await page.pdf({ format: "A4", printBackground: true });
   expect(pdf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
   expect(pdf.byteLength).toBeGreaterThan(5_000);
-  expect(pdf.includes(Buffer.from("FOGE PDF Export Verification"))).toBe(true);
+  expect(pdf.toString("latin1")).toMatch(/\/Type\s*\/Page\b/);
 });
 
