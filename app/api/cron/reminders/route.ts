@@ -97,5 +97,18 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ processed: (reminders || []).length, sent, skipped, failed });
+  let push: { processed?: number; sent?: number; skipped?: number; failed?: number; error?: string } = {};
+  try {
+    const response = await fetch(url + "/functions/v1/dispatch-push", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-cron-secret": secret },
+      body: "{}",
+    });
+    push = await response.json().catch(() => ({ error: "Push dispatcher returned an unreadable response." }));
+    if (!response.ok && !push.error) push.error = "Push dispatcher returned " + response.status;
+  } catch {
+    push = { error: "Push dispatcher could not be reached." };
+  }
+
+  return NextResponse.json({ processed: (reminders || []).length, email: { sent, skipped, failed }, push });
 }
