@@ -12,11 +12,11 @@ function resumeToText(data: ResumeData): string {
     ...(data.experienceEntries || []), data.experience,
     ...(data.educationEntries || []), data.education, data.skills]
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
-    .join("\\n\\n");
+    .join("\n\n");
 }
 
 function words(value: string): string[] {
-  return value.trim() ? value.trim().split(/\\s+/) : [];
+  return value.trim() ? value.trim().split(/\s+/) : [];
 }
 import { analyzeATS, type ATSAnalysis } from "@/lib/ats";
 
