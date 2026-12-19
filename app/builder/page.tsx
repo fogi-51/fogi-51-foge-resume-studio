@@ -43,7 +43,10 @@ function BuilderContent() {
   const [showDelete, setShowDelete] = useState(false);
   const [sectionOrder, setSectionOrder] = useState<string[]>(SECTION_ORDER);
   const [hiddenSections, setHiddenSections] = useState<string[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);\n  const [versions, setVersions] = useState<ResumeVersion[]>([]);\n  const [versionBusy, setVersionBusy] = useState(false);\n  const [versionMessage, setVersionMessage] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [versions, setVersions] = useState<ResumeVersion[]>([]);
+  const [versionBusy, setVersionBusy] = useState(false);
+  const [versionMessage, setVersionMessage] = useState("");
 
   useEffect(() => {
     let active = true;
