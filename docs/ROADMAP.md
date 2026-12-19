@@ -1,7 +1,7 @@
 # FOGE Resume Studio — Production QA Audit & Delivery Roadmap
 
 **Audit date:** 2026-12-19  
-**Latest development commit:** `17de88a10ba006d91c50b2a3c93a6a0ccd387793`
+**Latest development commit:** `bdc207ff8c576d36bd797de0727ba1ef8cbc82b9`
 **Repository:** `fogi-51/fogi-51-foge-resume-studio`  
 **Development branch:** `feat/foge-resume-studio-foundation`  
 **Audited commit:** `e77f95fab49003d366e2e2c11cfe92a610afba85`
@@ -210,7 +210,7 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - [x] Add additive notification-preference and private delivery-ledger migration (`0012_notification_delivery.sql`).
 - [x] Add per-account email opt-in and timezone settings UI/API. Email remains disabled by default.
 - [x] Add an authenticated cron endpoint for idempotent Resend reminder delivery and a daily Vercel Cron schedule. Provider credentials and migration are not yet configured/applied.
-- [ ] Add Web Push subscription capture, VAPID encryption/dispatch and device tests. Push delivery is not implemented yet.
+- [x] Add browser subscription capture, VAPID-backed Edge Function dispatch, service-worker notification display and click handling.\n- [ ] Apply migration, deploy Edge Function, configure VAPID secrets and run real device delivery/expiry tests.
 
 **Exit gate:** production-build browser suite passes, no unresolved critical/high security issue, and rollback is documented.
 
@@ -254,7 +254,7 @@ Current E2E coverage is concentrated on public pages, guest builder flows and ut
 - Added an authenticated preference API and Career page opt-in controls for reminder email and timezone.
 - Added a cron-only Resend email delivery endpoint with idempotency tracking and per-user timezone formatting.
 - Added a daily Vercel Cron definition. The migration has NOT been applied to the live database; the Resend sender/API credentials and cron secret have NOT been configured.
-- Web Push is still outstanding: no subscription UX, VAPID encryption/sender or real device delivery test exists. Do not describe push as ready.
+- [x] Add per-device browser push registration, authenticated subscription storage, service-worker display/click behavior, and a VAPID-backed Supabase Edge Function with expired endpoint cleanup and idempotent delivery tracking.\n- [ ] Apply migration, deploy the Edge Function, configure VAPID/cron secrets privately, and verify real device delivery. Do not call push live until this gate passes.
 
 ### Accessibility and PDF
 - Repeatable experience and education fields now have explicit accessible names.
