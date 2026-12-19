@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { analyzeATS } from "../../lib/ats";
 import { extractAIOutput } from "../../lib/ai-gateway";
-import { getVisibleLocalResumes, mergeCloudAndLocalResumes, toResumeUpsertRows } from "../../lib/resume-sync";
+import { getVisibleLocalResumes, mergeCloudAndLocalResumes, removeLocalResume, toResumeUpsertRows, upsertLocalResume } from "../../lib/resume-sync";
 
 test.describe("public marketing and template experience", () => {
   test("homepage renders the primary value proposition and navigation", async ({ page }, testInfo) => {
@@ -235,6 +235,18 @@ test.describe("resume cloud sync data integrity", () => {
   test("does not expose a different account's draft when an ID is guessed", () => {
     const drafts = [{ id: "private-a", ownerId: "user-a", name: "Private resume" }];
     expect(getVisibleLocalResumes(drafts, "user-b").find(item => item.id === "private-a")).toBeUndefined();
+  });
+
+  test("updates and deletes a draft without dropping records owned by other accounts", () => {
+    const initial = [
+      { id: "user-a-draft", ownerId: "user-a", name: "A" },
+      { id: "user-b-draft", ownerId: "user-b", name: "B" },
+      { id: "guest-draft", ownerId: null, name: "Guest" },
+    ];
+    const updated = upsertLocalResume(initial, { id: "user-a-draft", ownerId: "user-a", name: "A updated" });
+    expect(updated.map(item => item.id)).toEqual(["user-a-draft", "user-b-draft", "guest-draft"]);
+    expect(updated[0].name).toBe("A updated");
+    expect(removeLocalResume(updated, "user-a-draft").map(item => item.id)).toEqual(["user-b-draft", "guest-draft"]);
   });
 
   test("maps device drafts to account-owned rows with safe defaults", () => {
