@@ -183,3 +183,9 @@
 .auth-success{color:#246d4d;background:#edf7ef}
 .auth-privacy{font-size:9px;line-height:1.7;color:#9aa69f;text-align:center;margin:19px 0 0}
 .auth-footer{font-size:9px;color:#9aa69f;padding:18px 0}
+
+
+.account-email{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#87948c;font-size:9px}
+.signout-button{border:1px solid #e3ebe5;background:#fff;color:#65736b;border-radius:5px;padding:7px 10px;font-size:9px}
+.signout-button:hover{border-color:#a9c8b8;color:#176f67}
+@media(max-width:700px){.account-email{display:none}.auth-card{padding:26px 20px}.auth-brand{margin-left:0}}
