@@ -165,9 +165,18 @@ function BuilderContent() {
   const toggleSection = (key: string) => setHiddenSections(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key]);
   const removeResume = async () => {
     if (!resumeId) { router.push("/dashboard"); return; }
+    if (userId) {
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.from("resumes").delete().eq("id", resumeId).eq("user_id", userId);
+        if (error) throw error;
+      } catch {
+        setSaveState("Cloud delete failed. Your resume has been kept.");
+        return;
+      }
+    }
     const remaining = readResumes().filter(item => item.id !== resumeId);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
-    if (userId) { try { const supabase = createClient(); await supabase.from("resumes").delete().eq("id", resumeId).eq("user_id", userId); } catch { /* Local copy is still removed. */ } }
     router.push("/dashboard");
   };
   const sections = [
