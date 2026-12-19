@@ -156,7 +156,7 @@ export default function ATSPage() {
                 onDrop={(event) => { event.preventDefault(); setDragging(false); void processFile(event.dataTransfer.files[0]); }}>
                 <div className="ats-upload-icon">↑</div>
                 <b>{uploading ? "Reading your resume…" : "Drop your resume here"}</b>
-                <span>PDF or DOCX · Maximum 10 MB</span>
+                <span>PDF or DOCX · Maximum 4 MB</span>
                 <button type="button" className="button button-secondary ats-upload-button" disabled={uploading} onClick={() => fileInput.current?.click()}>
                   {uploading ? "Uploading…" : "Browse files"}
                 </button>
