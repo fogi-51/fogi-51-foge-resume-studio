@@ -85,6 +85,44 @@ test.describe("resume builder workflow", () => {
   });
 });
 
+test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }) => {
+  const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column"];
+  await page.goto("/builder?template=atlas");
+  await page.getByLabel("Full name").fill("Template Quality Check");
+  await page.getByLabel("Professional title").fill("Cross-template PDF verification");
+  await page.getByLabel("Professional summary").fill("A consistent resume preview should render across every available template.");
+
+  for (const templateId of templateIds) {
+    await page.getByLabel("Resume template").selectOption(templateId);
+    const preview = page.locator(".resume-live");
+    await expect(preview).toHaveClass(new RegExp("template-" + templateId));
+    await expect(preview.locator(".live-header h1")).toHaveText("Template Quality Check");
+    await expect(preview.locator(".live-header h2")).toHaveText("Cross-template PDF verification");
+    const pdf = await page.pdf({ format: "A4", printBackground: true });
+    expect(pdf.subarray(0, 5).toString("ascii"), templateId + " PDF signature").toBe("%PDF-");
+    expect(pdf.byteLength, templateId + " PDF size").toBeGreaterThan(5_000);
+  }
+});
+
+test("login screen supports sign-in, account creation, and password reset modes", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toHaveAttribute("type", "email");
+  await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
+
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Build your next chapter." })).toBeVisible();
+  await expect(page.getByRole("button", { name: /create your account/i })).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Forgot password?" }).click();
+  await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.getByRole("button", { name: /send reset link/i })).toBeVisible();
+  await page.getByRole("button", { name: /back to sign in/i }).click();
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+});
+
 test("print mode removes editing controls and keeps the A4 resume canvas", async ({ page }) => {
   await page.goto("/builder");
   await page.getByLabel("Full name").fill("Print Preview Check");
