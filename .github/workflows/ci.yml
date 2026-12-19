@@ -38,6 +38,12 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: TypeScript validation
         run: npx tsc --noEmit
+      - name: Setup Deno for Supabase Edge Functions
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck push Edge Function
+        run: deno check supabase/functions/dispatch-push/index.ts
       - name: Production build
         run: npm run build
       - name: Install Playwright Chromium
