@@ -283,3 +283,19 @@
 .reminder-disclaimer{font-size:8px;color:#9aa69e;line-height:1.6;margin:14px 0 0}
 @media(max-width:1050px){.career-grid{grid-template-columns:1fr}.reminder-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.career-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reminder-form{grid-template-columns:1fr}.career-grid>.jobs-list-panel,.career-grid>.jobs-form-card{padding:15px}}
+
+
+/* Cover letter editor and library */
+.cover-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:20px;align-items:start;margin-top:24px}
+.cover-letter-textarea{min-height:390px;line-height:1.8!important;white-space:pre-wrap}
+.cover-actions{display:flex;gap:9px;flex-wrap:wrap}
+.cover-search{width:100%;border:1px solid #e0e8e2;border-radius:5px;background:#fff;padding:10px;font-size:9px;color:#25342d;margin:14px 0}
+.cover-list{display:grid;gap:7px}
+.cover-list-item{display:flex;align-items:flex-start;gap:8px;border:1px solid #e7ede8;border-radius:6px;padding:10px}
+.cover-list-item.selected{border-color:#8dbbad;background:#f6faf7}
+.cover-list-select{display:grid;gap:5px;flex:1;min-width:0;text-align:left;border:0;background:none;padding:0}
+.cover-list-select b{font-size:10px;color:#2a3a31;line-height:1.4}
+.cover-list-select span{font-size:8px;color:#7c8981;line-height:1.5}
+.cover-list-select small{font-size:8px;color:#a1aaa4}
+@media(max-width:1050px){.cover-layout{grid-template-columns:1fr}.cover-library{order:2}}
+@media(max-width:700px){.cover-content .welcome-row{align-items:flex-start}.cover-editor,.cover-library{padding:15px}.cover-letter-textarea{min-height:300px}}
