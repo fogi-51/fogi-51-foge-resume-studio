@@ -35,6 +35,26 @@ test.describe("public marketing and template experience", () => {
   });
 
 
+  test("Column template keeps experience in the main column and education in the sidebar", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Desktop Column layout only");
+    await page.goto("/builder?template=column");
+    await page.getByLabel("Professional summary").fill("Builds reliable systems and improves service delivery.");
+    await page.getByLabel("Experience entry 1").fill("Senior Engineer · FOGE\n2022 — Present\nImproved reliability and reduced incident volume.");
+    await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\n2020");
+    await page.getByLabel("Skills").fill("Systems design, automation, Linux");
+
+    const experience = page.locator(".resume-live .resume-section-experience");
+    const education = page.locator(".resume-live .resume-section-education");
+    await expect(experience).toBeVisible();
+    await expect(education).toBeVisible();
+    const experienceBox = await experience.boundingBox();
+    const educationBox = await education.boundingBox();
+    expect(experienceBox).not.toBeNull();
+    expect(educationBox).not.toBeNull();
+    expect(experienceBox!.width).toBeGreaterThan(educationBox!.width);
+    expect(experienceBox!.x).toBeGreaterThan(educationBox!.x);
+  });
+
   test("all public routes render directly without authentication", async ({ page }) => {
     for (const route of ["/", "/templates", "/builder", "/login"]) {
       const response = await page.goto(route);
