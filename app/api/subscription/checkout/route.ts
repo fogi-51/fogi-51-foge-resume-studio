@@ -27,10 +27,10 @@ export async function POST(request: Request) {
     });
     const payload = await response.json();
     if (!response.ok || !payload.id) return NextResponse.json({ error: "Razorpay could not create the subscription." }, { status: 502 });
-    const { error } = await admin.from("user_subscriptions").upsert({
+    const { error } = await admin.from("user_subscriptions").insert({
       user_id: user.id, tier, status: payload.status || "created", billing_period: "monthly",
       razorpay_plan_id: planId, razorpay_subscription_id: payload.id, updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id" });
+    });
     if (error) return NextResponse.json({ error: "Subscription record could not be saved." }, { status: 503 });
     return NextResponse.json({ subscriptionId: payload.id, keyId, tier }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
