@@ -21,9 +21,10 @@ export async function GET(request: Request) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const resendKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  if (!url || !serviceKey || !resendKey || !from) {
-    return NextResponse.json({ error: "Reminder delivery is not configured." }, { status: 503 });
+  if (!url || !serviceKey) {
+    return NextResponse.json({ error: "Reminder storage is not configured." }, { status: 503 });
   }
+  const emailConfigured = Boolean(resendKey && from);
 
   const supabase = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -38,9 +39,9 @@ export async function GET(request: Request) {
   if (remindersError) return NextResponse.json({ error: "Could not load due reminders." }, { status: 500 });
 
   let sent = 0;
-  let skipped = 0;
+  let skipped = emailConfigured ? 0 : (reminders || []).length;
   let failed = 0;
-  for (const reminder of reminders || []) {
+  if (emailConfigured) for (const reminder of reminders || []) {
     const { data: preference } = await supabase.from("notification_preferences")
       .select("email_enabled,timezone").eq("user_id", reminder.user_id).maybeSingle();
     if (!preference?.email_enabled) { skipped += 1; continue; }
