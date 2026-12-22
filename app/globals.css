@@ -466,3 +466,32 @@
     overflow: hidden;
   }
 }
+
+
+/* Final WCAG contrast pass for low-emphasis interface copy. */
+.help-card p,
+.builder-center > span,
+.save-state,
+.editor-section-title,
+.auth-tabs button,
+.filter-chip,
+.status-pill,
+.template-page-title p,
+.auth-lede,
+.auth-privacy,
+.auth-footer,
+.repeatable-heading span,
+.field-count,
+.layout-help,
+.reminder-empty,
+.version-history-panel .reminder-row span {
+  color: #46534d;
+}
+@media (max-width: 700px) {
+  .hero,
+  .hero-art {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
