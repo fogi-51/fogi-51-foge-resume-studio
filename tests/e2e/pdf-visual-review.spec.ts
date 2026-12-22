@@ -9,13 +9,13 @@ test("captures print-layout review images for all six A4 resume templates", asyn
   await page.getByLabel("Phone").fill("+1 555 010 2040");
   await page.getByLabel("Location").fill("New York, USA");
   await page.getByLabel("Professional summary").fill("A results-focused professional with a track record of delivering reliable systems, improving operational efficiency and translating complex requirements into measurable business outcomes. Experienced in cross-functional collaboration, technical documentation and continuous improvement.");
-  await page.getByLabel("Experience entry 1").fill("Senior Systems Engineer · Northstar Technologies\\n2022 — Present\\nDesigned resilient infrastructure and automation workflows, reducing recurring incidents by 35%.\\nLed cross-functional delivery for platform upgrades and documented operational runbooks.\\nImproved monitoring coverage and reduced mean time to recovery by 28%.");
-  await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\\n2017 — 2020\\nFocused on software engineering, databases and distributed systems.");
+  await page.getByLabel("Experience entry 1").fill("Senior Systems Engineer · Northstar Technologies\n2022 — Present\nDesigned resilient infrastructure and automation workflows, reducing recurring incidents by 35%.\nLed cross-functional delivery for platform upgrades and documented operational runbooks.\nImproved monitoring coverage and reduced mean time to recovery by 28%.");
+  await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\n2017 — 2020\nFocused on software engineering, databases and distributed systems.");
   await page.getByRole("textbox", { name: "Skills" }).fill("Systems Architecture, Linux, Cloud Infrastructure, Automation, Python, TypeScript, Incident Management, Technical Leadership");
   for (let index = 2; index <= 6; index++) {
     await page.getByRole("button", { name: /Add another position/ }).click();
     await page.getByLabel("Experience entry " + index).fill(
-      "Platform Engineering Lead · FOGE Systems\\n202" + (7 - index) + " — Present\\nDelivered a measurable infrastructure improvement across distributed services, improving reliability and reducing operational overhead.\\nPartnered with product, security and engineering teams to plan and execute high-impact technical initiatives.\\nCreated automation, monitoring and documentation that improved service quality and accelerated incident response."
+      "Platform Engineering Lead · FOGE Systems\n202" + (7 - index) + " — Present\nDelivered a measurable infrastructure improvement across distributed services, improving reliability and reducing operational overhead.\nPartnered with product, security and engineering teams to plan and execute high-impact technical initiatives.\nCreated automation, monitoring and documentation that improved service quality and accelerated incident response."
     );
   }
 
@@ -33,7 +33,7 @@ test("captures print-layout review images for all six A4 resume templates", asyn
     await preview.screenshot({ path: testInfo.outputPath("pdf-review-" + templateId + ".png") });
     const pdfBytes = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
     const pdfText = pdfBytes.toString("latin1");
-    const pageCount = (pdfText.match(/\\/Type\\s*\\/Page\\b/g) || []).length;
+    const pageCount = (pdfText.match(/\/Type\s*\/Page\b/g) || []).length;
     expect(pageCount, templateId + " should paginate long-form resume content").toBeGreaterThan(1);
     await testInfo.attach("resume-" + templateId + ".pdf", {
       body: pdfBytes,
