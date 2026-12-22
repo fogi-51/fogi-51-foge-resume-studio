@@ -10,15 +10,14 @@ test.describe("automated WCAG 2.1 AA accessibility audit", () => {
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
         .analyze();
-      const blocking = results.violations.filter(item => item.impact === "critical" || item.impact === "serious");
       expect(
-        blocking.map(item => ({
+        results.violations.map(item => ({
           id: item.id,
           impact: item.impact,
           description: item.description,
           nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary })),
         })),
-        route + " has serious or critical accessibility violations"
+        route + " has WCAG accessibility violations"
       ).toEqual([]);
     }
   });
