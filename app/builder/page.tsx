@@ -345,7 +345,7 @@ function BuilderContent() {
             <h1>{form.name || "Your Name"}</h1><h2>{form.title || "Professional Title"}</h2>
             <p>{[form.location, form.email, form.phone].filter(Boolean).join("　·　") || "City · email@example.com · phone"}</p>
           </div>
-          {sections.filter(section => !hiddenSections.includes(section.key)).map(section => section.value.trim() && <section key={section.key}><h3>{section.title}</h3><p className={section.key === "experience" || section.key === "education" ? "preserve-lines" : ""}>{section.value}</p></section>)}
+          {sections.filter(section => !hiddenSections.includes(section.key)).map(section => section.value.trim() && <section key={section.key} className={"resume-section resume-section-" + section.key}><h3>{section.title}</h3><p className={section.key === "experience" || section.key === "education" ? "preserve-lines" : ""}>{section.value}</p></section>)}
           {!sections.some(section => !hiddenSections.includes(section.key) && section.value.trim()) && <div className="preview-empty"><span>✦</span><b>Your resume takes shape here.</b><p>Start adding your details in the editor. Your preview updates as you type.</p></div>}
           <div className="resume-footer-mark">FOGE RESUME STUDIO</div>
         </article>
