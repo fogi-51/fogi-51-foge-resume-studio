@@ -113,5 +113,5 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  return <Suspense fallback={<div className="loading-screen">Loading account…</div>}><LoginForm/></Suspense>;
+  return <Suspense fallback={<main className="loading-screen"><h1>Loading account</h1><p role="status" aria-live="polite">Preparing your sign-in options…</p></main>}><LoginForm/></Suspense>;
 }
