@@ -53,7 +53,7 @@ test.describe("ATS analysis edge cases", () => {
 test.describe("ATS resume quality diagnostics", () => {
   test("analyzes resume quality without requiring a job description", () => {
     const result = analyzeATS(
-      "Alex Candidate\\nalex@example.com\\nProfessional Summary\\nExperienced administrator\\nWork Experience\\nManaged 12 servers and improved uptime by 20%\\nEducation\\nBSc Computer Science\\nTechnical Skills\\nLinux, networking, Docker",
+      "Alex Candidate\nalex@example.com\nProfessional Summary\nExperienced administrator\nWork Experience\nManaged 12 servers and improved uptime by 20%\nEducation\nBSc Computer Science\nTechnical Skills\nLinux, networking, Docker",
       ""
     );
     expect(result.hasJobDescription).toBe(false);
@@ -69,7 +69,7 @@ test.describe("ATS resume quality diagnostics", () => {
   });
 
   test("reports missing target keywords as a job-match issue", () => {
-    const result = analyzeATS("Professional Summary\\nWork Experience\\nEducation\\nSkills", "Kubernetes Terraform PostgreSQL");
+    const result = analyzeATS("Professional Summary\nWork Experience\nEducation\nSkills", "Kubernetes Terraform PostgreSQL");
     expect(result.issues.some(issue => issue.category === "Job match")).toBe(true);
   });
 });
