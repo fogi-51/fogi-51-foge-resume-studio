@@ -1098,3 +1098,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .pricing-description,.pricing-price span{color:#53635b}
 .pricing-footnote,.pricing-note{color:#53635b}
 @media(max-width:700px){.profile-mini{display:none}.top-right{gap:9px}.signout-button{padding:7px 9px}.account-email{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+
+/* Pricing heading contrast: WCAG AA */
+.pricing-heading>p{color:#53635b}
