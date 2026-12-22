@@ -7,5 +7,8 @@ export const templates: ResumeTemplate[] = [
   { id: "vertex", name: "Vertex", category: "Technical", description: "Skills and projects take the spotlight.", accent: "#6554a4", featured: true },
   { id: "folio", name: "Folio", category: "Modern", description: "Contemporary typography with a strong visual rhythm.", accent: "#b56b3e" },
   { id: "mono", name: "Mono", category: "Minimal", description: "A distraction-free, ATS-conscious classic.", accent: "#414b58" },
-  { id: "column", name: "Column", category: "Creative", description: "A balanced sidebar for creative professionals.", accent: "#2875a7" }
+  { id: "column", name: "Column", category: "Creative", description: "A balanced sidebar for creative professionals.", accent: "#2875a7" },
+  { id: "nova", name: "Nova", category: "Modern", description: "A bold editorial header with crisp, modular sections.", accent: "#5b5bd6", featured: true },
+  { id: "horizon", name: "Horizon", category: "Professional", description: "A calm, spacious layout with a modern teal identity.", accent: "#087f8c", featured: true },
+  { id: "slate", name: "Slate", category: "Executive", description: "A premium monochrome design for experienced specialists.", accent: "#344256" }
 ];
