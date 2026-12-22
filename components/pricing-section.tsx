@@ -159,7 +159,7 @@ export default function PricingSection() {
                   {busy !== plan.id && <span>↗</span>}
                 </button>
               )}
-              <p className="pricing-footnote">{plan.id === "free" ? "No card required." : "Secure monthly subscription via Razorpay."}</p>
+              <p className="pricing-footnote">{plan.id === "free" ? "No card required." : "Secure recurring payments. Cancel anytime."}</p>
             </article>
           ))}
         </div>
