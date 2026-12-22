@@ -495,3 +495,23 @@
     overflow-x: clip;
   }
 }
+
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .resume-live {
+    width: 210mm;
+    min-height: 297mm;
+  }
+  .resume-live .live-header {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  .resume-live section {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+}
