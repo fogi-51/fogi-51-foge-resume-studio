@@ -22,10 +22,10 @@
 .resume-live.template-mono .live-header{border-bottom:1px solid #29332e}
 .resume-live.template-column{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 30px;border-left:15px solid var(--accent)}
 .resume-live.template-column .live-header{grid-column:1/-1}
-.resume-live.template-column section:nth-of-type(1){grid-column:1/-1}
-.resume-live.template-column section:nth-of-type(2){grid-column:1}
-.resume-live.template-column section:nth-of-type(3){grid-column:2}
-.resume-live.template-column section:nth-of-type(4){grid-column:1/-1}
+.resume-live.template-column .resume-section-summary{grid-column:1/-1}
+.resume-live.template-column .resume-section-experience{grid-column:2}
+.resume-live.template-column .resume-section-education{grid-column:1}
+.resume-live.template-column .resume-section-skills{grid-column:1}
 @media(max-width:700px){.resume-live.template-vertex .live-header{margin:-30px -25px 24px}.resume-live.template-column{grid-template-columns:1fr}.resume-live.template-column .live-header,.resume-live.template-column section{grid-column:1!important}}
 @media print{.resume-live.template-vertex .live-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
@@ -114,11 +114,11 @@
 .resume-live.template-column .live-header{position:relative;z-index:1;grid-column:1/-1;margin:0 0 22px;padding:48px 48px 25px 34%;background:linear-gradient(90deg,#edf3f7 0 34%,#fff 34%);border-bottom:2px solid var(--accent)}
 .resume-live.template-column .live-header h1{font-family:var(--sans);font-weight:700;font-size:32px}
 .resume-live.template-column section{position:relative;z-index:1;padding:12px 22px}
-.resume-live.template-column section:nth-of-type(1){grid-column:1/-1;padding-left:34%}
-.resume-live.template-column section:nth-of-type(2){grid-column:1;padding-left:22px}
-.resume-live.template-column section:nth-of-type(3){grid-column:2;padding-right:32px}
-.resume-live.template-column section:nth-of-type(4){grid-column:1/-1;padding-left:34%}
-.resume-live.template-column section h3{font-size:8px}
+.resume-live.template-column .resume-section-summary{grid-column:1/-1;padding-left:34%}
+.resume-live.template-column .resume-section-experience{grid-column:2;padding-right:32px}
+.resume-live.template-column .resume-section-education,.resume-live.template-column .resume-section-skills{grid-column:1;padding-left:22px}
+.resume-live.template-column section{min-width:0}
+.resume-live.template-column section h3{font-size:8px;color:#1f5677}
 .gallery-art.gallery-atlas .gallery-paper{border-top:4px solid var(--accent)}
 .gallery-art.gallery-meridian .gallery-paper{font-family:Georgia,serif;text-align:center;border-top:4px double var(--accent)}
 .gallery-art.gallery-vertex .gallery-paper{background:#202d39;color:#fff;border-left:6px solid var(--accent);transform:rotate(1deg)}
