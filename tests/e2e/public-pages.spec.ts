@@ -61,6 +61,32 @@ test.describe("public marketing and template experience", () => {
     expect(experienceBox!.x).toBeLessThan(educationBox!.x);
   });
 
+  test("Column template stacks its sidebar and main content on mobile", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chromium", "Mobile Column layout only");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/builder?template=column");
+    await page.getByLabel("Professional summary").fill("Builds reliable systems and improves service delivery.");
+    await page.getByLabel("Experience entry 1").fill("Senior Engineer · FOGE\n2022 — Present\nImproved reliability and reduced incident volume.");
+    await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\n2020");
+    await page.getByRole("textbox", { name: "Skills", exact: true }).fill("Systems design, automation, Linux");
+
+    const resume = page.locator(".resume-live");
+    const sections = [
+      resume.locator(".resume-section-summary"),
+      resume.locator(".resume-section-experience"),
+      resume.locator(".resume-section-education"),
+      resume.locator(".resume-section-skills"),
+      resume.locator(".resume-footer-mark"),
+    ];
+    const boxes = await Promise.all(sections.map(section => section.boundingBox()));
+    for (const box of boxes) expect(box).not.toBeNull();
+    for (let index = 1; index < boxes.length; index++) {
+      expect(boxes[index]!.y).toBeGreaterThanOrEqual(boxes[index - 1]!.y + boxes[index - 1]!.height - 1);
+    }
+    const dimensions = await resume.evaluate(element => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
+  });
+
   test("all public routes render directly without authentication", async ({ page }) => {
     for (const route of ["/", "/templates", "/builder", "/login"]) {
       const response = await page.goto(route);
