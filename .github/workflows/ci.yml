@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - "feat/**"
+      - "fix/**"
   pull_request:
     branches:
       - main
+      - "feat/**"
 
 permissions:
   contents: read
@@ -21,8 +23,8 @@ jobs:
     name: Typecheck and production build
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://foge-e2e.invalid
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_e2e_placeholder
+      NEXT_PUBLIC_SUPABASE_URL: https://wpxuyhuykqkxwxmsyzrb.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_PgEoSJG2De2mgt7oRP91bw_4VoU3xiM
     steps:
       - name: Checkout
         uses: actions/checkout@v4
