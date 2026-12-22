@@ -6,8 +6,6 @@ test("captures print-layout review images for all six A4 resume templates", asyn
   await page.getByLabel("Full name").fill("FOGE Visual Review Candidate");
   await page.getByLabel("Professional title").fill("Senior Systems Engineer");
   await page.getByLabel("Professional summary").fill("A concise professional summary used to inspect typography, spacing, hierarchy and page width in the printed resume.");
-  await page.getByLabel("Email").fill("review@example.com").catch(() => undefined);
-  await page.emulateMedia({ media: "print" });
 
   for (const templateId of ["atlas", "meridian", "vertex", "folio", "mono", "column"]) {
     await page.emulateMedia({ media: "screen" });
