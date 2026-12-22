@@ -12,7 +12,7 @@ export async function GET() {
   const { data, error } = await supabase.from("user_subscriptions")
     .select("tier,status,current_end")
     .eq("user_id", user.id)
-    .in("status", ["authenticated", "active"])
+    .eq("status", "active")
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle();
