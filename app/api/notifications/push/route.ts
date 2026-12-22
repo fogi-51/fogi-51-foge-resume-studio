@@ -18,8 +18,9 @@ export async function POST(request: Request) {
   let endpoint: URL;
   try { endpoint = new URL(body.endpoint || ""); }
   catch { return NextResponse.json({ error: "Invalid push endpoint." }, { status: 400 }); }
-  if (endpoint.protocol !== "https:" || !body.keys?.p256dh || !body.keys?.auth ||
-      body.keys.p256dh.length > 256 || body.keys.auth.length > 256) {
+  const allowedPushHosts = new Set(["fcm.googleapis.com", "updates.push.services.mozilla.com", "push.services.mozilla.com", "web.push.apple.com"]);
+  if (endpoint.protocol !== "https:" || !allowedPushHosts.has(endpoint.hostname.toLowerCase()) ||
+      !body.keys?.p256dh || !body.keys?.auth || body.keys.p256dh.length > 256 || body.keys.auth.length > 256) {
     return NextResponse.json({ error: "Invalid push subscription." }, { status: 400 });
   }
 

@@ -59,3 +59,11 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+      - name: Upload PDF visual review snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-visual-review
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7

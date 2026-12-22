@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +14,41 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(params.get("error") === "auth_callback_failed" ? "That sign-in or password-reset link could not be verified. Request a fresh email link and try again." : "");
+
+  useEffect(() => {
+    if (params.get("plan") !== "free") return;
+    let active = true;
+    void (async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active || !user) return;
+      const response = await fetch("/api/subscription/select", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) {
+        if (active) setError(result.error || "Your Free plan could not be selected.");
+        return;
+      }
+      if (active) {
+        const requestedNext = params.get("next");
+        const destination = requestedNext ? new URL(requestedNext, window.location.origin) : new URL("/dashboard", window.location.origin);
+        window.location.assign(destination.origin === window.location.origin ? destination.href : "/dashboard");
+      }
+    })().catch(() => {
+      if (active) setError("Your Free plan could not be selected. Please sign in again.");
+    });
+    return () => { active = false; };
+  }, [params]);
+
+  const finishAuthentication = async () => {
+    if (params.get("plan") === "free") {
+      const selection = await fetch("/api/subscription/select", { method: "POST" });
+      const result = await selection.json();
+      if (!selection.ok) throw new Error(result.error || "Your Free plan could not be selected.");
+    }
+    const requestedNext = params.get("next");
+    const destination = requestedNext ? new URL(requestedNext, window.location.origin) : new URL("/dashboard", window.location.origin);
+    window.location.assign(destination.origin === window.location.origin ? destination.href : "/dashboard");
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -29,17 +64,21 @@ function LoginForm() {
       } else if (mode === "signin") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
-        const requestedNext = params.get("next");
-        const destination = requestedNext ? new URL(requestedNext, window.location.origin) : new URL("/dashboard", window.location.origin);
-        window.location.assign(destination.origin === window.location.origin ? destination.href : "/dashboard");
+        await finishAuthentication();
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/auth/callback" },
+          options: {
+            emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent(
+              params.get("plan") === "free"
+                ? "/login?plan=free&next=" + encodeURIComponent(params.get("next") || "/dashboard")
+                : params.get("next") || "/dashboard"
+            ),
+          },
         });
         if (authError) throw authError;
-        if (data.session) window.location.assign("/dashboard");
+        if (data.session) await finishAuthentication();
         else setMessage("Check your inbox for the confirmation link. Then return here to sign in.");
       }
     } catch (err) {

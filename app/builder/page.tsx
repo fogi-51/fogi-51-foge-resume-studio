@@ -37,6 +37,8 @@ function BuilderContent() {
   const router = useRouter();
   const [form, setForm] = useState<FormData>(blank);
   const [template, setTemplate] = useState(params.get("template") || "atlas");
+  const [allowedTemplateIds, setAllowedTemplateIds] = useState<string[] | null>(null);
+  const [entitlementNotice, setEntitlementNotice] = useState("");
   const [resumeId, setResumeId] = useState<string | null>(params.get("id"));
   const [hydrated, setHydrated] = useState(false);
   const [saveState, setSaveState] = useState("Not saved yet");
@@ -47,6 +49,26 @@ function BuilderContent() {
   const [versions, setVersions] = useState<ResumeVersion[]>([]);
   const [versionBusy, setVersionBusy] = useState(false);
   const [versionMessage, setVersionMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/subscription/entitlement", { cache: "no-store" })
+      .then(async response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!active) return;
+        if (data?.allowedTemplateIds) setAllowedTemplateIds(data.allowedTemplateIds);
+        else setAllowedTemplateIds(templates.filter(item => item.minTier === "free").map(item => item.id));
+      })
+      .catch(() => { if (active) setAllowedTemplateIds(templates.filter(item => item.minTier === "free").map(item => item.id)); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (allowedTemplateIds && !allowedTemplateIds.includes(template)) {
+      setTemplate("atlas");
+      setEntitlementNotice("This template requires an upgrade. Switched to the free Atlas template.");
+    }
+  }, [allowedTemplateIds, template]);
 
   useEffect(() => {
     let active = true;
@@ -293,7 +315,8 @@ function BuilderContent() {
         <button type="button" className="add-entry-button" onClick={() => addEntry("educationEntries")}>＋ Add education</button>
         <label>Skills<textarea rows={4} value={form.skills} onChange={e => update("skills", e.target.value)} placeholder="Add skills separated by commas."/></label>
         <div className="editor-section-title">03 <b>DESIGN</b></div>
-        <label>Resume template<select value={template} onChange={e => setTemplate(e.target.value)}>{templates.map(item => <option value={item.id} key={item.id}>{item.name} · {item.category}</option>)}</select></label>
+        <label>Resume template<select value={template} onChange={e => setTemplate(e.target.value)}>{templates.map(item => <option value={item.id} key={item.id} disabled={allowedTemplateIds !== null && !allowedTemplateIds.includes(item.id)}>{item.name} · {item.category}{item.minTier !== "free" ? " · " + item.minTier.toUpperCase() : ""}</option>)}</select></label>
+        {entitlementNotice && <p className="subscription-notice" role="status">{entitlementNotice} <Link href="/templates">View plans</Link></p>}
         <div className="editor-section-title">04 <b>SECTION LAYOUT</b></div>
         <p className="layout-help">Choose what appears on your resume and arrange the sections in your preferred order.</p>
         <div className="section-layout-list">{sectionOrder.map((key, index) => <div className="section-layout-row" key={key}><span className="section-layout-name">{SECTION_LABELS[key]}</span><div className="section-layout-actions"><button type="button" onClick={() => moveSection(key, -1)} disabled={index === 0} aria-label={"Move " + SECTION_LABELS[key] + " up"}>↑</button><button type="button" onClick={() => moveSection(key, 1)} disabled={index === sectionOrder.length - 1} aria-label={"Move " + SECTION_LABELS[key] + " down"}>↓</button><button type="button" className={hiddenSections.includes(key) ? "is-hidden" : ""} onClick={() => toggleSection(key)}>{hiddenSections.includes(key) ? "Show" : "Hide"}</button></div></div>)}</div>

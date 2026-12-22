@@ -3,18 +3,19 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  // The builder supports browser-local drafts for visitors who are not signed in.
-  // Cloud sync and the dashboard remain protected by authentication.
-  const protectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer") || pathname === "/reset-password";
+  // Public template browsing is allowed. Workspace routes require
+  // both an authenticated account and an explicitly selected active plan.
+  const planProtectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer");
+  const authProtectedPath = planProtectedPath || pathname === "/reset-password";
   const loginPath = pathname === "/login";
-  if (!protectedPath && !loginPath) return NextResponse.next({ request });
+  if (!authProtectedPath && !loginPath) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    if (protectedPath) {
+    if (authProtectedPath) {
       const login = request.nextUrl.clone();
       login.pathname = "/login";
       login.searchParams.set("next", pathname);
@@ -38,14 +39,34 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user && protectedPath) {
+  if (!user && authProtectedPath) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
   }
 
-  if (user && loginPath) {
+  if (user && planProtectedPath) {
+    const { data: selection, error: selectionError } = await supabase
+      .from("user_subscriptions")
+      .select("tier,current_end")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const endTime = selection?.current_end ? new Date(selection.current_end).getTime() : null;
+    const hasSelectedPlan = !selectionError && !!selection && (!endTime || endTime > Date.now());
+    if (!hasSelectedPlan) {
+      const plans = request.nextUrl.clone();
+      plans.pathname = "/";
+      plans.search = "?plan=required";
+      plans.hash = "pricing";
+      return NextResponse.redirect(plans);
+    }
+  }
+
+  if (user && loginPath && request.nextUrl.searchParams.get("plan") !== "free") {
     const dashboard = request.nextUrl.clone();
     dashboard.pathname = "/dashboard";
     dashboard.search = "";
