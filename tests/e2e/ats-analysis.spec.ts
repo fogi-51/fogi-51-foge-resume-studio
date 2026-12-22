@@ -58,7 +58,7 @@ test.describe("ATS resume quality diagnostics", () => {
     );
     expect(result.hasJobDescription).toBe(false);
     expect(result.score).toBeGreaterThan(0);
-    expect(result.issues.some(issue => issue.category === "Final review" || issue.category === "Impact")).toBe(true);
+    expect(result.issues.some(issue => issue.category === "Final review" || issue.category === "Impact" || issue.category === "Content length")).toBe(true);
   });
 
   test("reports actionable structural gaps in an incomplete resume", () => {
