@@ -25,7 +25,19 @@ export default function TemplatesPage() {
     return () => { active = false; };
   }, []);
 
-  async function cancelSubscription() {\n    setNotice("");\n    try {\n      const response = await fetch("/api/subscription/cancel", { method: "POST" });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Cancellation could not be scheduled.");\n      setNotice("Your subscription is set to cancel at the end of the current billing cycle.");\n      const refreshed = await fetch("/api/subscription/entitlement", { cache: "no-store" });\n      if (refreshed.ok) setEntitlement(await refreshed.json());\n    } catch (error) { setNotice(error instanceof Error ? error.message : "Cancellation failed."); }\n  }\n\n  async function upgrade(tier: "pro" | "premium") {
+  async function cancelSubscription() {
+    setNotice("");
+    try {
+      const response = await fetch("/api/subscription/cancel", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Cancellation could not be scheduled.");
+      setNotice("Your subscription is set to cancel at the end of the current billing cycle.");
+      const refreshed = await fetch("/api/subscription/entitlement", { cache: "no-store" });
+      if (refreshed.ok) setEntitlement(await refreshed.json());
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Cancellation failed."); }
+  }
+
+  async function upgrade(tier: "pro" | "premium") {
     setBusyTier(tier); setNotice("");
     try {
       const response = await fetch("/api/subscription/checkout", {
