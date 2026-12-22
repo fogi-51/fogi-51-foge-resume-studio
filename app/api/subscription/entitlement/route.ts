@@ -10,7 +10,7 @@ export async function GET() {
   if (authError || !user) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
 
   const { data, error } = await supabase.from("user_subscriptions")
-    .select("tier,status,current_end")
+    .select("tier,status,current_end,razorpay_subscription_id,cancel_at_cycle_end")
     .eq("user_id", user.id)
     .eq("status", "active")
     .order("updated_at", { ascending: false })
@@ -30,5 +30,7 @@ export async function GET() {
     status: valid ? data.status : "inactive",
     allowedTemplateIds: allowed,
     totalTemplates: templates.length,
+    subscriptionId: valid ? data.razorpay_subscription_id : null,
+    cancelAtCycleEnd: valid ? !!data.cancel_at_cycle_end : false,
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
