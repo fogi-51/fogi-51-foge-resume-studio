@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+const publicRoutes = ["/", "/templates", "/builder", "/login"];
+
 test.describe("automated WCAG 2.1 AA accessibility audit", () => {
-  test("public routes have no WCAG 2.1 AA violations", async ({ page }, testInfo) => {
-    test.skip(!["chromium", "mobile-chromium"].includes(testInfo.project.name), "Axe scan runs on desktop and mobile Chromium");
-    for (const route of ["/", "/templates", "/builder", "/login"]) {
+  for (const route of publicRoutes) {
+    test(route + " has no WCAG 2.1 AA violations", async ({ page }, testInfo) => {
+      test.skip(!["chromium", "mobile-chromium"].includes(testInfo.project.name), "Axe scan runs on desktop and mobile Chromium");
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const results = await new AxeBuilder({ page })
@@ -19,11 +21,11 @@ test.describe("automated WCAG 2.1 AA accessibility audit", () => {
         })),
         route + " has WCAG accessibility violations"
       ).toEqual([]);
-    }
-  });
+    });
+  }
 
   test("primary pages expose named navigation, main landmarks and headings", async ({ page }) => {
-    for (const route of ["/", "/templates", "/builder", "/login"]) {
+    for (const route of publicRoutes) {
       await page.goto(route);
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.locator("h1").first()).toBeVisible();
