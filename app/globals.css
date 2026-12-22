@@ -647,6 +647,9 @@
   position:absolute;
   left:17px;
   bottom:18px;
+  padding:4px 6px;
+  border-radius:3px;
+  background:#173b48;
   color:#c8e6dc;
   font-size:7px;
   letter-spacing:.14em;
