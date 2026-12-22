@@ -646,6 +646,12 @@
 .resume-live.template-column {
   grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
   grid-template-rows:max-content max-content minmax(0,auto) minmax(0,auto) auto;
+  grid-template-areas:
+    "header header"
+    "summary summary"
+    "education experience"
+    "skills experience"
+    ". footer";
   grid-auto-flow:row;
   column-gap:26px;
   row-gap:0;
@@ -662,8 +668,7 @@
   pointer-events:none;
 }
 .resume-live.template-column .live-header {
-  grid-column:1 / -1;
-  grid-row:1;
+  grid-area:header;
   position:relative;
   z-index:1;
   margin:0 0 28px;
@@ -689,24 +694,20 @@
   min-width:0;
 }
 .resume-live.template-column .resume-section-summary {
-  grid-column:1 / -1;
-  grid-row:2;
+  grid-area:summary;
   margin:0 0 18px;
   padding:15px 35px 15px 34%;
 }
 .resume-live.template-column .resume-section-experience {
-  grid-column:2;
-  grid-row:3 / span 2;
+  grid-area:experience;
   padding:15px 30px;
 }
 .resume-live.template-column .resume-section-education {
-  grid-column:1;
-  grid-row:3;
+  grid-area:education;
   padding:18px 17px;
 }
 .resume-live.template-column .resume-section-skills {
-  grid-column:1;
-  grid-row:4;
+  grid-area:skills;
   padding:18px 17px;
 }
 .resume-live.template-column section h3 {
@@ -723,8 +724,7 @@
 .resume-live.template-column .resume-section-education p,
 .resume-live.template-column .resume-section-skills p { color:#f0f3f7; }
 .resume-live.template-column .resume-footer-mark {
-  grid-column:2;
-  grid-row:4;
+  grid-area:footer;
   align-self:end;
   padding:20px 17px;
   color:#d8e0ed;
