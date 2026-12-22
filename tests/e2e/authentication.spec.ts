@@ -22,13 +22,20 @@ test.describe("Authentication entry points", () => {
     expect(response!.headers()["cache-control"]).toBe("private, no-store");
   });
 
-  for (const route of ["/dashboard", "/builder", "/jobs", "/interview", "/career", "/cover-letters", "/ats", "/ai-writer", "/reset-password"]) {
+  for (const route of ["/dashboard", "/jobs", "/interview", "/career", "/cover-letters", "/ats", "/ai-writer", "/reset-password"]) {
     test(`guest access to ${route} is redirected to sign-in`, async ({ page }) => {
       await page.goto(route);
       await expect(page).toHaveURL(/\/login\?next=/);
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
     });
   }
+
+  test("guest users can open the resume builder and create a local draft", async ({ page }) => {
+    await page.goto("/builder");
+    await expect(page.getByRole("heading", { name: "Tell your story." })).toBeVisible();
+    await page.getByLabel("Full name").fill("Guest Draft Check");
+    await expect(page.locator(".resume-live .live-header h1")).toHaveText("Guest Draft Check");
+  });
 
   test("a malformed session token never grants workspace access", async ({ page, context, baseURL }) => {
     const host = new URL(baseURL!).hostname;
@@ -76,7 +83,7 @@ test.describe("Authentication entry points", () => {
   test("missing authentication callback code returns a safe error", async ({ page }) => {
     await page.goto("/auth/callback");
     await expect(page).toHaveURL(/\/login\?error=auth_callback_failed/);
-    await expect(page.getByRole("alert")).toContainText("could not be verified");
+    await expect(page.locator(".auth-error")).toContainText("could not be verified");
   });
 
   test("authentication callback does not accept an external redirect destination", async ({ page }) => {
