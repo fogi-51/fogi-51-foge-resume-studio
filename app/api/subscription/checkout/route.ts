@@ -13,9 +13,27 @@ export async function POST(request: Request) {
     const body = await request.json();
     tier = body?.tier;
     if (tier !== "pro" && tier !== "premium") return NextResponse.json({ error: "Choose a valid paid plan." }, { status: 400 });
+
+    const admin = createAdminClient();
+    // Do not create a second paid billing agreement for an account that
+    // already has a currently valid paid subscription. Free users may upgrade.
+    const { data: active, error: activeError } = await admin
+      .from("user_subscriptions")
+      .select("tier,current_end")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (activeError) throw activeError;
+    const activeEnd = active?.current_end ? new Date(active.current_end).getTime() : null;
+    const activeNow = !!active && (!activeEnd || activeEnd > Date.now());
+    if (activeNow && (active.tier === "pro" || active.tier === "premium")) {
+      return NextResponse.json({ error: "You already have an active paid plan. Manage your current subscription before starting another." }, { status: 409 });
+    }
+
     const planId = planIdForTier(tier);
     const { keyId, keySecret } = razorpayConfig();
-    const admin = createAdminClient();
     const response = await fetch("https://api.razorpay.com/v1/subscriptions", {
       method: "POST",
       headers: {
@@ -31,7 +49,19 @@ export async function POST(request: Request) {
       user_id: user.id, tier, status: payload.status || "created", billing_period: "monthly",
       razorpay_plan_id: planId, razorpay_subscription_id: payload.id, updated_at: new Date().toISOString(),
     });
-    if (error) return NextResponse.json({ error: "Subscription record could not be saved." }, { status: 503 });
+    if (error) {
+      // Avoid leaving an orphaned Razorpay subscription if persistence fails.
+      await fetch("https://api.razorpay.com/v1/subscriptions/" + encodeURIComponent(payload.id) + "/cancel", {
+        method: "POST",
+        headers: {
+          Authorization: "Basic " + Buffer.from(keyId + ":" + keySecret).toString("base64"),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ cancel_at_cycle_end: false }),
+        cache: "no-store",
+      }).catch(() => undefined);
+      return NextResponse.json({ error: "Subscription record could not be saved. The new subscription cancellation was requested; contact support if Razorpay shows it as active." }, { status: 503 });
+    }
     return NextResponse.json({ subscriptionId: payload.id, keyId, tier }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Subscription checkout is unavailable.";
