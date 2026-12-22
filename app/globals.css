@@ -1105,16 +1105,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .pricing-heading>p{color:#53635b}
 
 
-/* Column template grid placement regression fix */
-.resume-live.template-column .live-header{grid-row:1;}
-.resume-live.template-column .resume-section-summary{grid-row:2;}
-.resume-live.template-column .resume-section-experience{grid-column:2;grid-row:3/span 2;}
+/* Column template: narrow sidebar + wider main content. */
+.resume-live.template-column{
+  display:grid;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  grid-auto-rows:min-content;
+  column-gap:26px;
+  align-content:start;
+}
+.resume-live.template-column .live-header{grid-column:1/-1;grid-row:1;}
+.resume-live.template-column .resume-section-summary{grid-column:1/-1;grid-row:2;}
 .resume-live.template-column .resume-section-education{grid-column:1;grid-row:3;}
 .resume-live.template-column .resume-section-skills{grid-column:1;grid-row:4;}
+.resume-live.template-column .resume-section-experience{grid-column:2;grid-row:3/span 2;}
+.resume-live.template-column .resume-footer-mark{grid-column:1/-1;grid-row:5;}
 @media(max-width:700px){
+  .resume-live.template-column{grid-template-columns:minmax(0,1fr);column-gap:0;}
   .resume-live.template-column .live-header,
   .resume-live.template-column .resume-section-summary,
   .resume-live.template-column .resume-section-experience,
   .resume-live.template-column .resume-section-education,
-  .resume-live.template-column .resume-section-skills{grid-column:1!important;grid-row:auto!important;}
+  .resume-live.template-column .resume-section-skills,
+  .resume-live.template-column .resume-footer-mark{grid-column:1!important;grid-row:auto!important;}
 }
