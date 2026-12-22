@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("automated WCAG 2.1 AA accessibility audit", () => {
-  test("public routes have no serious or critical WCAG violations", async ({ page }, testInfo) => {
+  test("public routes have no WCAG 2.1 AA violations", async ({ page }, testInfo) => {
     test.skip(!["chromium", "mobile-chromium"].includes(testInfo.project.name), "Axe scan runs on desktop and mobile Chromium");
     for (const route of ["/", "/templates", "/builder", "/login"]) {
       await page.goto(route);
