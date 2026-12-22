@@ -1103,3 +1103,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Pricing heading contrast: WCAG AA */
 .pricing-heading>p{color:#53635b}
+
+
+/* Column template grid placement regression fix */
+.resume-live.template-column .live-header{grid-row:1;}
+.resume-live.template-column .resume-section-summary{grid-row:2;}
+.resume-live.template-column .resume-section-experience{grid-column:2;grid-row:3/span 2;}
+.resume-live.template-column .resume-section-education{grid-column:1;grid-row:3;}
+.resume-live.template-column .resume-section-skills{grid-column:1;grid-row:4;}
+@media(max-width:700px){
+  .resume-live.template-column .live-header,
+  .resume-live.template-column .resume-section-summary,
+  .resume-live.template-column .resume-section-experience,
+  .resume-live.template-column .resume-section-education,
+  .resume-live.template-column .resume-section-skills{grid-column:1!important;grid-row:auto!important;}
+}
