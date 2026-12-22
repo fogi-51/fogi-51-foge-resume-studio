@@ -47,10 +47,16 @@ test.describe("public marketing and template experience", () => {
     const education = page.locator(".resume-live .resume-section-education");
     await expect(experience).toBeVisible();
     await expect(education).toBeVisible();
+    const headerBox = await page.locator(".resume-live .live-header").boundingBox();
+    const summaryBox = await page.locator(".resume-live .resume-section-summary").boundingBox();
     const experienceBox = await experience.boundingBox();
     const educationBox = await education.boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(summaryBox).not.toBeNull();
     expect(experienceBox).not.toBeNull();
     expect(educationBox).not.toBeNull();
+    expect(summaryBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height - 1);
+    expect(experienceBox!.y).toBeGreaterThanOrEqual(summaryBox!.y + summaryBox!.height - 1);
     expect(experienceBox!.width).toBeGreaterThan(educationBox!.width);
     expect(experienceBox!.x).toBeGreaterThan(educationBox!.x);
   });
