@@ -66,7 +66,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (user && loginPath) {
+  if (user && loginPath && request.nextUrl.searchParams.get("plan") !== "free") {
     const dashboard = request.nextUrl.clone();
     dashboard.pathname = "/dashboard";
     dashboard.search = "";
