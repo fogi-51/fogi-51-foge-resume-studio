@@ -150,7 +150,18 @@ export default function Dashboard() {
     }
   };
 
-  const signOut = async () => {\n    try {\n      const supabase = createClient();\n      const { error } = await supabase.auth.signOut({ scope: "local" });\n      if (error) throw error;\n      window.location.replace("/login?message=signed_out");\n    } catch {\n      // Supabase clears the local session before its best-effort refresh-token revocation.\n      // Leave other devices signed in and return this browser to the sign-in screen.\n      window.location.replace("/login?error=signout_failed");\n    }\n  };
+  const signOut = async () => {
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      window.location.replace("/login?message=signed_out");
+    } catch {
+      // Supabase clears the local session before its best-effort refresh-token revocation.
+      // Leave other devices signed in and return this browser to the sign-in screen.
+      window.location.replace("/login?error=signout_failed");
+    }
+  };
 
   return <div className="app-shell">
     <aside className="sidebar">
