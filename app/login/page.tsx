@@ -12,8 +12,8 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(params.get("error") === "auth_callback_failed" ? "That sign-in or password-reset link could not be verified. Request a fresh email link and try again." : "");
+  const [message, setMessage] = useState(params.get("message") === "signed_out" ? "You have been signed out successfully." : "");
+  const [error, setError] = useState(params.get("error") === "auth_callback_failed" ? "That sign-in or password-reset link could not be verified. Request a fresh email link and try again." : params.get("error") === "signout_failed" ? "Your local session was cleared, but the server could not confirm sign-out. Please sign in again if needed." : "");
 
   useEffect(() => {
     if (params.get("plan") !== "free") return;
