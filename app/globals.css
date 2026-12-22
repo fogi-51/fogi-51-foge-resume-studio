@@ -661,10 +661,13 @@
 }
 .resume-live.template-column::before {
   content:"";
-  grid-column:2;
-  grid-row:1 / span 4;
+  position:absolute;
+  inset-block:0;
+  right:0;
+  width:32%;
   background:linear-gradient(180deg,#27364e,#1e2c43);
   z-index:-1;
+  pointer-events:none;
 }
 .resume-live.template-column .live-header {
   grid-column:1;
