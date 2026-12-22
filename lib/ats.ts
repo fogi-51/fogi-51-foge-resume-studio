@@ -74,9 +74,9 @@ export function analyzeATS(resume: string, job = ""): ATSAnalysis {
   const wordCount = words(resume).length;
   const lengthScore = wordCount >= 300 && wordCount <= 900 ? 100 : wordCount >= 180 && wordCount <= 1200 ? 70 : wordCount > 0 ? 40 : 0;
   const evidence = [
-    /\\b\\d+(?:[.,]\\d+)?\\s?%/i,
-    /\\$\\s?\\d+/i,
-    /\\b\\d+\\s?(?:users|clients|projects|servers|tickets|hours|days|weeks|months|years)\\b/i
+    /\b\d+(?:[.,]\d+)?\s?%/i,
+    /\$\s?\d+/i,
+    /\b\d+\s?(?:users|clients|projects|servers|tickets|hours|days|weeks|months|years)\b/i
   ];
   const impactScore = Math.min(100, evidence.reduce((count, pattern) => count + Number(pattern.test(resume)), 0) * 34);
   const score = emptyResume ? 0 : hasJobDescription
