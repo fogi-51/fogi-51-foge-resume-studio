@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  // Public template browsing is allowed. Workspace and builder routes require
+  // Public template browsing is allowed. Workspace routes require
   // both an authenticated account and an explicitly selected active plan.
-  const planProtectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer");
+  const planProtectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer");
   const authProtectedPath = planProtectedPath || pathname === "/reset-password";
   const loginPath = pathname === "/login";
   if (!authProtectedPath && !loginPath) return NextResponse.next({ request });
