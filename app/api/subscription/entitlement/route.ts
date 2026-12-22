@@ -27,6 +27,7 @@ export async function GET() {
   const allowed = templates.filter(template => TIER_RANK[tier] >= TIER_RANK[template.minTier]).map(template => template.id);
   return NextResponse.json({
     tier,
+    hasPlan: valid,
     status: valid ? data.status : "inactive",
     allowedTemplateIds: allowed,
     totalTemplates: templates.length,
