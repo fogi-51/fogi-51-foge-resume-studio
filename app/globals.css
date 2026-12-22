@@ -663,8 +663,8 @@
   content:"";
   position:absolute;
   inset-block:0;
-  right:0;
-  width:32%;
+  left:0;
+  width:41%;
   background:linear-gradient(180deg,#27364e,#1e2c43);
   z-index:-1;
   pointer-events:none;
