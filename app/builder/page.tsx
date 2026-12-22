@@ -355,5 +355,5 @@ function BuilderContent() {
   </div>;
 }
 export default function BuilderPage() {
-  return <Suspense fallback={<div className="loading-screen">Opening your studio…</div>}><BuilderContent/></Suspense>;
+  return <Suspense fallback={<main className="loading-screen"><h1>Opening your studio</h1><p role="status" aria-live="polite">Preparing your resume builder…</p></main>}><BuilderContent/></Suspense>;
 }
