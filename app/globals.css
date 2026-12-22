@@ -26,7 +26,7 @@
 .resume-live.template-column .resume-section-experience{grid-column:2;grid-row:2/span 2}
 .resume-live.template-column .resume-section-education{grid-column:1;grid-row:2}
 .resume-live.template-column .resume-section-skills{grid-column:1;grid-row:3}
-@media(max-width:700px){.resume-live.template-vertex .live-header{margin:-30px -25px 24px}.resume-live.template-column{grid-template-columns:1fr}.resume-live.template-column .live-header,.resume-live.template-column section{grid-column:1!important}}
+@media(max-width:700px){.resume-live.template-vertex .live-header{margin:-30px -25px 24px}.resume-live.template-column{grid-template-columns:1fr}.resume-live.template-column .live-header,.resume-live.template-column section{grid-column:1!important;grid-row:auto!important}}
 @media print{.resume-live.template-vertex .live-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
 /* Resume editor workflow polish */
@@ -133,7 +133,7 @@
  .resume-live.template-column{grid-template-columns:1fr;padding-bottom:25px}
  .resume-live.template-column:before{display:none}
  .resume-live.template-column .live-header{padding:30px 25px;margin:0}
- .resume-live.template-column section{grid-column:1!important;padding:12px 25px}
+ .resume-live.template-column section{grid-column:1!important;grid-row:auto!important;padding:12px 25px}
 }
 @media print{
  .resume-live.template-column:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}
