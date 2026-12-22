@@ -88,7 +88,7 @@ export function analyzeATS(resume: string, job = ""): ATSAnalysis {
   if (emptyResume) {
     addIssue({ category: "Resume content", title: "Resume content is missing", severity: "high", detail: "There is no resume text to evaluate yet.", recommendation: "Upload a text-based PDF or DOCX, select a saved resume, or paste your resume content before running the analysis." });
   } else {
-    if (!/@[\\w.-]+\\.[a-z]{2,}/i.test(resume) && !/\\+?\\d[\\d\\s().-]{7,}\\d/.test(resume)) {
+    if (!/@[\w.-]+\.[a-z]{2,}/i.test(resume) && !/\+?\d[\d\s().-]{7,}\d/.test(resume)) {
       addIssue({ category: "Contact details", title: "Contact information is missing", severity: "high", detail: "The resume does not clearly contain an email address or phone number.", recommendation: "Add a professional email address and a reachable phone number near your name." });
     }
     if (!summaryHeading.test(resume)) {
