@@ -16,6 +16,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Sign in before uploading a resume." }, { status: 401 });
   }
 
+  const { data: withinLimit, error: rateLimitError } = await supabase.rpc("consume_api_rate_limit", {
+    p_bucket: "ats_extract",
+  });
+  if (rateLimitError) {
+    return NextResponse.json({ error: "Upload protection is temporarily unavailable. Please try again shortly." }, { status: 503 });
+  }
+  if (!withinLimit) {
+    return NextResponse.json(
+      { error: "Too many resume uploads. Please wait a few minutes before trying again." },
+      { status: 429, headers: { "Retry-After": "600" } }
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_FILE_SIZE + 128 * 1024) {
+    return NextResponse.json({ error: "Resume files must be 4 MB or smaller." }, { status: 413 });
+  }
+
   let formData: FormData;
   try {
     formData = await request.formData();
