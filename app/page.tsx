@@ -17,7 +17,7 @@ export default function Home() {
       <Link href="/" className="brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> RESUME STUDIO</span></span></Link>
       <button type="button" className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="primary-navigation">☰</button>
       <nav id="primary-navigation" className={menuOpen ? "nav-links open" : "nav-links"}>
-        <a href="#features">Features</a><Link href="/templates">Templates</Link><a href="#platform">Career platform</a>
+        <a href="#features">Features</a><Link href="/templates">Templates</Link><a href="#pricing">Pricing</a><a href="#platform">Career platform</a>
         <Link className="button button-dark nav-cta" href="/dashboard">Open Studio <span>↗</span></Link>
       </nav>
     </header>
