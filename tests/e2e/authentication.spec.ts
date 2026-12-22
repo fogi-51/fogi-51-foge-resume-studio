@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Authentication entry points", () => {
+  test("login page exposes sign-in, account creation, and password recovery", async ({ page }) => {
+    await page.goto("/login");
+
+    await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("heading", { name: "Build your next chapter." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Create your account" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Forgot password?" }).click();
+    await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send reset link" })).toBeVisible();
+  });
+
+  for (const route of ["/dashboard", "/builder", "/jobs", "/interview", "/career", "/cover-letters", "/ats", "/ai-writer", "/reset-password"]) {
+    test(`guest access to ${route} is redirected to sign-in`, async ({ page }) => {
+      await page.goto(route);
+      await expect(page).toHaveURL(/\/login\?next=/);
+      await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+    });
+  }
+
+  test("missing authentication callback code returns a safe error", async ({ page }) => {
+    await page.goto("/auth/callback");
+    await expect(page).toHaveURL(/\/login\?error=auth_callback_failed/);
+    await expect(page.getByRole("alert")).toContainText("could not be verified");
+  });
+
+  test("authentication callback does not accept an external redirect destination", async ({ page }) => {
+    await page.goto("/auth/callback?next=https%3A%2F%2Fexample.org%2Fsteal-session");
+    await expect(page).toHaveURL(/\/login\?error=auth_callback_failed/);
+    await expect(page).not.toHaveURL(/example\.org/);
+  });
+});
