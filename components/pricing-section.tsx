@@ -64,6 +64,22 @@ export default function PricingSection() {
   const [busy, setBusy] = useState<"pro" | "premium" | null>(null);
   const [message, setMessage] = useState("");
 
+  const selectFree = async () => {
+    setMessage("");
+    try {
+      const response = await fetch("/api/subscription/select", { method: "POST" });
+      const result = await response.json();
+      if (response.status === 401) {
+        window.location.assign("/login?plan=free&next=%2Fdashboard");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Free plan selection could not be saved.");
+      window.location.assign("/dashboard");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Free plan selection failed. Please try again.");
+    }
+  };
+
   const subscribe = async (tier: "pro" | "premium") => {
     setBusy(tier);
     setMessage("");
@@ -136,7 +152,7 @@ export default function PricingSection() {
               <div className="pricing-template-count">{plan.templates}</div>
               <ul>{plan.features.map(feature => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
               {plan.id === "free" ? (
-                <a className="button pricing-button pricing-button-light" href="/login?next=%2Fdashboard">{plan.action} <span>↗</span></a>
+                <button className="button pricing-button pricing-button-light" type="button" onClick={() => void selectFree()}>{plan.action} <span>↗</span></button>
               ) : (
                 <button className="button pricing-button" type="button" onClick={() => subscribe(plan.id)} disabled={busy !== null}>
                   {busy === plan.id ? "Opening secure checkout…" : plan.action}
