@@ -25,3 +25,17 @@ test("login controls expose a visible keyboard focus indicator", async ({ page }
   expect(focus?.outlineStyle).not.toBe("none");
   expect(Number.parseFloat(focus?.outlineWidth || "0")).toBeGreaterThanOrEqual(2);
 });
+
+test("notification preference and push endpoints require an authenticated session", async ({ request }) => {
+  const responses = await Promise.all([
+    request.get("/api/notifications/preferences"),
+    request.patch("/api/notifications/preferences", {
+      data: { email_enabled: true, push_enabled: false, timezone: "Asia/Kolkata" },
+    }),
+    request.post("/api/notifications/push", {
+      data: { endpoint: "https://fcm.googleapis.com/example", keys: { p256dh: "key", auth: "secret" } },
+    }),
+    request.delete("/api/notifications/push", { data: { endpoint: "https://fcm.googleapis.com/example" } }),
+  ]);
+  for (const response of responses) expect(response.status()).toBe(401);
+});
