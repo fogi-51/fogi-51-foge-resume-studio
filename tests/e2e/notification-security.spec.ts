@@ -39,3 +39,12 @@ test("notification preference and push endpoints require an authenticated sessio
   ]);
   for (const response of responses) expect(response.status()).toBe(401);
 });
+
+
+test("ATS resume extraction requires an authenticated session", async ({ request }) => {
+  const response = await request.post("/api/ats/extract");
+  expect(response.status()).toBe(401);
+  await expect(response.json()).resolves.toMatchObject({
+    error: "Sign in before uploading a resume.",
+  });
+});
