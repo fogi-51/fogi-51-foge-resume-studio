@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import PricingSection from "@/components/pricing-section";
 
 const features = [
   ["01", "Resumes that get noticed", "Build clear, polished documents designed for real hiring workflows."],
@@ -49,6 +50,7 @@ export default function Home() {
       <div className="section-heading"><div><div className="eyebrow">THE STUDIO</div><h2>Everything starts<br/>with a stronger story.</h2></div><p>Less wrestling with formatting. More time showing what you can actually do.</p></div>
       <div className="feature-grid">{features.map(([n, title, body]) => <article className="feature-card" key={n}><span className="feature-number">{n}</span><div className="feature-icon">{n === "01" ? "▤" : n === "02" ? "✳" : "↗"}</div><h3>{title}</h3><p>{body}</p></article>)}</div>
     </section>
+    <PricingSection />
     <section className="platform-band" id="platform"><div className="wrap platform-inner"><div><div className="eyebrow light">BEYOND THE RESUME</div><h2>Your career is bigger<br/>than one document.</h2><p>FOGE grows with you: organise applications, prepare for interviews and make your next move with a plan.</p><Link className="button button-white" href="/dashboard">Explore your workspace <span>↗</span></Link></div><div className="platform-list"><div><span>01</span><b>Job application tracker</b><i>Organise roles, stages and follow-ups</i></div><div><span>02</span><b>Interview preparation</b><i>Plan sessions and build a reusable answer bank</i></div><div><span>03</span><b>Career goals & insights</b><i>Track milestones and personal reminders</i></div></div></div></section>
     <footer className="marketing-footer wrap"><Link href="/" className="brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> RESUME STUDIO</span></span></Link><span>Thoughtfully built for what comes next.</span><span>© 2026 FOGE IO</span></footer>
   </main>;
