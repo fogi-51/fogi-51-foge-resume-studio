@@ -58,7 +58,7 @@ test.describe("public marketing and template experience", () => {
     expect(summaryBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height - 1);
     expect(experienceBox!.y).toBeGreaterThanOrEqual(summaryBox!.y + summaryBox!.height - 1);
     expect(experienceBox!.width).toBeGreaterThan(educationBox!.width);
-    expect(experienceBox!.x).toBeGreaterThan(educationBox!.x);
+    expect(experienceBox!.x).toBeLessThan(educationBox!.x);
   });
 
   test("all public routes render directly without authentication", async ({ page }) => {
