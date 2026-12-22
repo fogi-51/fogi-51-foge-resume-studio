@@ -41,7 +41,7 @@ test.describe("public marketing and template experience", () => {
     await page.getByLabel("Professional summary").fill("Builds reliable systems and improves service delivery.");
     await page.getByLabel("Experience entry 1").fill("Senior Engineer · FOGE\n2022 — Present\nImproved reliability and reduced incident volume.");
     await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\n2020");
-    await page.getByLabel("Skills").fill("Systems design, automation, Linux");
+    await page.getByRole("textbox", { name: "Skills", exact: true }).fill("Systems design, automation, Linux");
 
     const experience = page.locator(".resume-live .resume-section-experience");
     const education = page.locator(".resume-live .resume-section-education");
