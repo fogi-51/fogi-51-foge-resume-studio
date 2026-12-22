@@ -4,7 +4,7 @@ import { useState } from "react";
 
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, callback: () => void) => void };
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
   }
 }
 
@@ -106,10 +106,6 @@ export default function PricingSection() {
           }
           setBusy(null);
         },
-      });
-      checkout.on("payment.failed", () => {
-        setMessage("Payment was not completed. No plan has been activated.");
-        setBusy(null);
       });
       checkout.open();
     } catch (error) {
