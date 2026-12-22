@@ -5,13 +5,13 @@ test.describe("Authentication entry points", () => {
     await page.goto("/login");
 
     await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Create account", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Build your next chapter." })).toBeVisible();
     await expect(page.getByRole("button", { name: "Create your account" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await page.getByRole("button", { name: "Forgot password?" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "Forgot password?", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
     await expect(page.getByRole("button", { name: "Send reset link" })).toBeVisible();
   });
