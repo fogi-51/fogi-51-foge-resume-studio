@@ -11,7 +11,7 @@ test("captures print-layout review images for all six A4 resume templates", asyn
   await page.getByLabel("Professional summary").fill("A results-focused professional with a track record of delivering reliable systems, improving operational efficiency and translating complex requirements into measurable business outcomes. Experienced in cross-functional collaboration, technical documentation and continuous improvement.");
   await page.getByLabel("Experience entry 1").fill("Senior Systems Engineer · Northstar Technologies\\n2022 — Present\\nDesigned resilient infrastructure and automation workflows, reducing recurring incidents by 35%.\\nLed cross-functional delivery for platform upgrades and documented operational runbooks.\\nImproved monitoring coverage and reduced mean time to recovery by 28%.");
   await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\\n2017 — 2020\\nFocused on software engineering, databases and distributed systems.");
-  await page.getByLabel("Skills").fill("Systems Architecture, Linux, Cloud Infrastructure, Automation, Python, TypeScript, Incident Management, Technical Leadership");
+  await page.getByRole("textbox", { name: "Skills" }).fill("Systems Architecture, Linux, Cloud Infrastructure, Automation, Python, TypeScript, Incident Management, Technical Leadership");
 
   for (const templateId of ["atlas", "meridian", "vertex", "folio", "mono", "column"]) {
     await page.emulateMedia({ media: "screen" });
