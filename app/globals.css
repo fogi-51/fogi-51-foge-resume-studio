@@ -538,3 +538,16 @@
     min-width: 0;
   }
 }
+
+
+/* Column template: keep the narrative in the wide column and supporting details in the sidebar. */
+.resume-live.template-column section:nth-of-type(1),
+.resume-live.template-column section:nth-of-type(2) {
+  grid-column: 2;
+  padding: 12px 32px 12px 22px;
+}
+.resume-live.template-column section:nth-of-type(3),
+.resume-live.template-column section:nth-of-type(4) {
+  grid-column: 1;
+  padding: 12px 22px;
+}
