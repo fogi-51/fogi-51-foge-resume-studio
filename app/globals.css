@@ -442,3 +442,6 @@
 .ats-report-disclaimer{font-size:8px;line-height:1.7;color:#9aa69e;margin:0 0 8px}
 @media(max-width:900px){.ats-results-overview{grid-template-columns:1fr}.ats-job-textarea{min-height:300px}}
 @media(max-width:700px){.ats-result-heading{align-items:flex-start;flex-direction:column}.ats-result-heading .button{align-self:flex-start}.ats-score-card{padding:16px}.ats-score-chart{width:100px;height:100px}.ats-issues-panel{padding:15px}.ats-issue{grid-template-columns:24px minmax(0,1fr);gap:9px}.ats-issue-marker{width:23px;height:23px}.ats-issue-summary .ats-words-reviewed{width:100%;margin-left:0}.ats-upload-zone{min-height:170px}}
+
+/* Keep keyboard focus visible across browser engines. */
+:where(a,button,input,select,textarea,[tabindex]):focus{outline:3px solid #147d78;outline-offset:3px}
