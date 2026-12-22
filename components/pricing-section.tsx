@@ -106,6 +106,10 @@ export default function PricingSection() {
           }
           setBusy(null);
         },
+      }) as { open: () => void; on: (event: string, callback: () => void) => void };
+      checkout.on("payment.failed", () => {
+        setMessage("Payment was not completed. No plan has been activated.");
+        setBusy(null);
       });
       checkout.open();
     } catch (error) {
