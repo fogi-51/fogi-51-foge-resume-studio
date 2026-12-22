@@ -70,9 +70,11 @@ function LoginForm() {
           email,
           password,
           options: {
-            emailRedirectTo: params.get("plan") === "free"
-              ? window.location.origin + "/auth/callback?next=" + encodeURIComponent("/login?plan=free&next=/dashboard")
-              : window.location.origin + "/auth/callback",
+            emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent(
+              params.get("plan") === "free"
+                ? "/login?plan=free&next=" + encodeURIComponent(params.get("next") || "/dashboard")
+                : params.get("next") || "/dashboard"
+            ),
           },
         });
         if (authError) throw authError;
