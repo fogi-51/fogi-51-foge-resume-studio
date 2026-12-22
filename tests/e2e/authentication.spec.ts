@@ -16,6 +16,12 @@ test.describe("Authentication entry points", () => {
     await expect(page.getByRole("button", { name: "Send reset link" })).toBeVisible();
   });
 
+  test("authentication entry responses are not cacheable", async ({ page }) => {
+    const response = await page.goto("/login");
+    expect(response).not.toBeNull();
+    expect(response!.headers()["cache-control"]).toBe("private, no-store");
+  });
+
   for (const route of ["/dashboard", "/builder", "/jobs", "/interview", "/career", "/cover-letters", "/ats", "/ai-writer", "/reset-password"]) {
     test(`guest access to ${route} is redirected to sign-in`, async ({ page }) => {
       await page.goto(route);
