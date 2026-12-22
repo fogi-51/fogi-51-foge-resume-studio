@@ -24,6 +24,49 @@ test.describe("Authentication entry points", () => {
     });
   }
 
+  test("a malformed session token never grants workspace access", async ({ page, context, baseURL }) => {
+    const host = new URL(baseURL!).hostname;
+    await context.addCookies([{
+      name: "sb-wpxuyhuykqkxwxmsyzrb-auth-token",
+      value: "not-a-valid-session",
+      domain: host,
+      path: "/",
+      httpOnly: false,
+      secure: host !== "127.0.0.1",
+      sameSite: "Lax",
+    }]);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\\/login\\?next=/);
+  });
+
+  test("an expired access token with an unusable refresh token is rejected", async ({ page, context, baseURL }) => {
+    const host = new URL(baseURL!).hostname;
+    const expiredJwt = [
+      Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url"),
+      Buffer.from(JSON.stringify({ sub: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", exp: 1, iat: 0 })).toString("base64url"),
+      "",
+    ].join(".");
+    const session = {
+      access_token: expiredJwt,
+      refresh_token: "expired-refresh-token",
+      token_type: "bearer",
+      expires_in: 0,
+      expires_at: 1,
+      user: { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated" },
+    };
+    await context.addCookies([{
+      name: "sb-wpxuyhuykqkxwxmsyzrb-auth-token",
+      value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url"),
+      domain: host,
+      path: "/",
+      httpOnly: false,
+      secure: host !== "127.0.0.1",
+      sameSite: "Lax",
+    }]);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\\/login\\?next=/);
+  });
+
   test("missing authentication callback code returns a safe error", async ({ page }) => {
     await page.goto("/auth/callback");
     await expect(page).toHaveURL(/\/login\?error=auth_callback_failed/);
