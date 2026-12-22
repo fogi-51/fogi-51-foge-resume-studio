@@ -24,7 +24,7 @@ begin
     raise exception 'Unknown resume template' using errcode = '22023';
   end if;
   select tier into current_tier from public.user_subscriptions
-  where user_id = auth.uid() and status in ('authenticated','active')
+  where user_id = auth.uid() and status = 'active'
     and (current_end is null or current_end > now())
   order by updated_at desc limit 1;
   if (case current_tier when 'premium' then 2 when 'pro' then 1 else 0 end)
