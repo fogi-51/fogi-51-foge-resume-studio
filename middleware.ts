@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function privateNoStore(response: NextResponse) {
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Pragma", "no-cache");
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   // Public template browsing is allowed. Workspace routes require
@@ -19,9 +25,9 @@ export async function middleware(request: NextRequest) {
       const login = request.nextUrl.clone();
       login.pathname = "/login";
       login.searchParams.set("next", pathname);
-      return NextResponse.redirect(login);
+      return privateNoStore(NextResponse.redirect(login));
     }
-    return response;
+    return privateNoStore(response);
   }
 
   const supabase = createServerClient(url, key, {
@@ -43,7 +49,7 @@ export async function middleware(request: NextRequest) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
     login.searchParams.set("next", pathname);
-    return NextResponse.redirect(login);
+    return privateNoStore(NextResponse.redirect(login));
   }
 
   if (user && planProtectedPath) {
@@ -62,7 +68,7 @@ export async function middleware(request: NextRequest) {
       plans.pathname = "/";
       plans.search = "?plan=required";
       plans.hash = "pricing";
-      return NextResponse.redirect(plans);
+      return privateNoStore(NextResponse.redirect(plans));
     }
   }
 
@@ -70,10 +76,10 @@ export async function middleware(request: NextRequest) {
     const dashboard = request.nextUrl.clone();
     dashboard.pathname = "/dashboard";
     dashboard.search = "";
-    return NextResponse.redirect(dashboard);
+    return privateNoStore(NextResponse.redirect(dashboard));
   }
 
-  return response;
+  return privateNoStore(response);
 }
 
 export const config = {
