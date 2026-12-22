@@ -515,3 +515,26 @@
     page-break-inside: avoid;
   }
 }
+
+
+/* Close the remaining Axe findings in gallery and builder states. */
+.gallery-vertex .gallery-role,
+.gallery-vertex .gallery-paper b {
+  color: #f4f7f4;
+}
+.repeatable-card-top b,
+.preview-empty > p,
+.resume-footer-mark {
+  color: #46534d;
+}
+@media (max-width: 950px) {
+  .hero,
+  .hero-art {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .hero > * {
+    min-width: 0;
+  }
+}
