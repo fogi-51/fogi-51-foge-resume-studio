@@ -839,9 +839,12 @@
   .resume-live.template-atlas .live-header::before {left:-28%;width:52px;height:52px;}
   .resume-live.template-atlas section {padding:12px 15px;}
   .resume-live.template-atlas section:nth-of-type(4) {padding:140px 10px 16px;}
-  .resume-live.template-column {grid-template-columns:65% 35%;}
-  .resume-live.template-column .live-header,.resume-live.template-column section {padding-left:17px;padding-right:17px;}
-  .resume-live.template-column .resume-section-skills {padding:14px 10px;}
+  .resume-live.template-column {grid-template-columns:1fr;grid-template-rows:auto;padding-bottom:25px;}
+  .resume-live.template-column:before {display:none;}
+  .resume-live.template-column .live-header,.resume-live.template-column section,.resume-live.template-column .resume-footer-mark {grid-column:1!important;grid-row:auto!important;padding-left:17px;padding-right:17px;}
+  .resume-live.template-column .resume-section-education h3,.resume-live.template-column .resume-section-skills h3 {color:#28374d;border-color:#d8c49b;}
+  .resume-live.template-column .resume-section-education p,.resume-live.template-column .resume-section-skills p {color:#525d68;}
+  .resume-live.template-column .resume-footer-mark {color:#59616a;padding-top:12px;padding-bottom:12px;}
   .resume-live.template-folio {grid-template-columns:38% 62%;}
   .resume-live.template-folio section {padding:12px 11px;}
   .resume-live.template-folio section:nth-of-type(2) {padding:15px 14px;}
