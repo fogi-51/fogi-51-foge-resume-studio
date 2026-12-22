@@ -36,7 +36,7 @@ test.describe("Authentication entry points", () => {
       sameSite: "Lax",
     }]);
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\\/login\\?next=/);
+      await expect(page).toHaveURL(/\/login\?next=/);
   });
 
   test("an expired access token with an unusable refresh token is rejected", async ({ page, context, baseURL }) => {
@@ -64,7 +64,7 @@ test.describe("Authentication entry points", () => {
       sameSite: "Lax",
     }]);
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\\/login\\?next=/);
+      await expect(page).toHaveURL(/\/login\?next=/);
   });
 
   test("missing authentication callback code returns a safe error", async ({ page }) => {
