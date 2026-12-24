@@ -24,6 +24,35 @@ test.describe("public marketing and template experience", () => {
     await expect(page.locator("#primary-navigation")).toBeVisible();
   });
 
+  test("beta pricing disables paid checkout and explains test-only content", async ({ page }) => {
+    await page.route("**/api/subscription/config", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ betaMode: true, paidCheckoutEnabled: false, aiWriterEnabled: false }),
+    }));
+    await page.goto("/");
+    const paidButtons = page.getByRole("button", { name: "Available after beta" });
+    await expect(paidButtons).toHaveCount(2);
+    await expect(paidButtons.first()).toBeDisabled();
+    await expect(page.getByText(/testers should use sample content only/i)).toBeVisible();
+  });
+
+  test("beta template library unlocks all designs without upgrade actions", async ({ page }) => {
+    await page.route("**/api/subscription/entitlement", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        tier: "premium", hasPlan: true, status: "beta",
+        allowedTemplateIds: ["atlas","meridian","vertex","folio","mono","column","nova","horizon","slate","swiss","elevate","techpro","editorial","verdant","clarity","monarch","prestige","canvas","global","vogue","prism","sterling","scholar","impact"],
+        totalTemplates: 24, subscriptionId: null, cancelAtCycleEnd: false, betaAccess: true,
+      }),
+    }));
+    await page.goto("/templates");
+    await expect(page.getByText("Beta access: all 24 templates are unlocked.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Get Pro" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Get Premium" })).toHaveCount(0);
+  });
+
   test("template gallery displays all 24 layouts and filters categories", async ({ page }) => {
     await page.goto("/templates");
     for (const name of ["Atlas", "Meridian", "Vertex", "Folio", "Mono", "Column", "Nova", "Horizon", "Slate", "Swiss", "Elevate", "TechPro", "Editorial", "Verdant", "Clarity", "Monarch", "Prestige", "Canvas", "Global", "Vogue", "Prism", "Sterling", "Scholar", "Impact"]) {
