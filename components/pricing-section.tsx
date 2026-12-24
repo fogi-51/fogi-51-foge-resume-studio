@@ -150,7 +150,7 @@ export default function PricingSection() {
         <div className="pricing-heading">
           <div className="eyebrow">SIMPLE, TRANSPARENT PRICING</div>
           <h2>Choose the support<br />your next move needs.</h2>
-          <p>{betaMode ? "Beta testing is open. All 24 templates are unlocked in this preview; payments are disabled." : "Start free. Upgrade only when you need more resume designs."}</p>
+          <p>{betaMode ? "Beta testing is open. All 24 templates are unlocked, payments are disabled, and testers should use sample content only." : "Start free. Upgrade only when you need more resume designs."}</p>
         </div>
         <div className="pricing-grid">
           {plans.map(plan => (
