@@ -52,6 +52,6 @@ export default function Home() {
     </section>
     <PricingSection />
     <section className="platform-band" id="platform"><div className="wrap platform-inner"><div><div className="eyebrow light">BEYOND THE RESUME</div><h2>Your career is bigger<br/>than one document.</h2><p>FOGE grows with you: organise applications, prepare for interviews and make your next move with a plan.</p><Link className="button button-white" href="/dashboard">Explore your workspace <span>↗</span></Link></div><div className="platform-list"><div><span>01</span><b>Job application tracker</b><i>Organise roles, stages and follow-ups</i></div><div><span>02</span><b>Interview preparation</b><i>Plan sessions and build a reusable answer bank</i></div><div><span>03</span><b>Career goals & insights</b><i>Track milestones and personal reminders</i></div></div></div></section>
-    <footer className="marketing-footer wrap"><Link href="/" className="brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> RESUME STUDIO</span></span></Link><span>Thoughtfully built for what comes next.</span><span>© 2026 FOGE IO</span></footer>
+    <footer className="marketing-footer wrap"><Link href="/" className="brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> RESUME STUDIO</span></span></Link><span>Thoughtfully built for what comes next.</span><Link href="/beta" className="text-link">Beta testing notes</Link><span>© 2026 FOGE IO</span></footer>
   </main>;
 }
