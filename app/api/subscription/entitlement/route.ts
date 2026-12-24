@@ -9,6 +9,19 @@ export async function GET() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
 
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({
+      tier: "premium",
+      hasPlan: true,
+      status: "beta",
+      allowedTemplateIds: templates.map(template => template.id),
+      totalTemplates: templates.length,
+      subscriptionId: null,
+      cancelAtCycleEnd: false,
+      betaAccess: true,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
   const { data, error } = await supabase.from("user_subscriptions")
     .select("tier,status,current_end,razorpay_subscription_id,cancel_at_cycle_end")
     .eq("user_id", user.id)
