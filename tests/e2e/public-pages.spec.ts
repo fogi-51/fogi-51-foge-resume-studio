@@ -24,9 +24,9 @@ test.describe("public marketing and template experience", () => {
     await expect(page.locator("#primary-navigation")).toBeVisible();
   });
 
-  test("template gallery displays all six layouts and filters categories", async ({ page }) => {
+  test("template gallery displays all 24 layouts and filters categories", async ({ page }) => {
     await page.goto("/templates");
-    for (const name of ["Atlas", "Meridian", "Vertex", "Folio", "Mono", "Column"]) {
+    for (const name of ["Atlas", "Meridian", "Vertex", "Folio", "Mono", "Column", "Nova", "Horizon", "Slate", "Swiss", "Elevate", "TechPro", "Editorial", "Verdant", "Clarity", "Monarch", "Prestige", "Canvas", "Global", "Vogue", "Prism", "Sterling", "Scholar", "Impact"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
     await page.getByRole("button", { name: "Technical" }).click();
@@ -84,13 +84,6 @@ test.describe("public marketing and template experience", () => {
     await page.getByRole("textbox", { name: "Skills", exact: true }).fill("Systems design, automation, Linux");
 
     const resume = page.locator(".resume-live");
-    const sections = [
-      resume.locator(".resume-section-summary"),
-      resume.locator(".resume-section-experience"),
-      resume.locator(".resume-section-education"),
-      resume.locator(".resume-section-skills"),
-      resume.locator(".resume-footer-mark"),
-    ];
     const boxes = await resume.evaluate(element => {
       const selectors = [
         ".resume-section-summary",
@@ -235,9 +228,9 @@ test.describe("resume builder workflow", () => {
   });
 });
 
-test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }, testInfo) => {
+test("all 24 resume templates render live preview layouts and export to PDF", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
-  const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column"];
+  const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column", "nova", "horizon", "slate", "swiss", "elevate", "techpro", "editorial", "verdant", "clarity", "monarch", "prestige", "canvas", "global", "vogue", "prism", "sterling", "scholar", "impact"];
   await page.goto("/builder?template=atlas");
   await page.getByLabel("Full name").fill("Template Quality Check");
   await page.getByLabel("Professional title").fill("Cross-template PDF verification");
