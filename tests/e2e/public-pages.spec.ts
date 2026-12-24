@@ -260,6 +260,17 @@ test.describe("resume builder workflow", () => {
 test("all 24 resume templates render live preview layouts and export to PDF", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
   const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column", "nova", "horizon", "slate", "swiss", "elevate", "techpro", "editorial", "verdant", "clarity", "monarch", "prestige", "canvas", "global", "vogue", "prism", "sterling", "scholar", "impact"];
+  // This test validates every layout and PDF export, so grant the test user the
+  // full catalogue instead of depending on the default free-tier entitlement.
+  await page.route("**/api/subscription/entitlement", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      tier: "premium", hasPlan: true, status: "active",
+      allowedTemplateIds: templateIds, totalTemplates: 24,
+      subscriptionId: "playwright-template-qa", cancelAtCycleEnd: false,
+    }),
+  }));
   await page.goto("/builder?template=atlas");
   await page.getByLabel("Full name").fill("Template Quality Check");
   await page.getByLabel("Professional title").fill("Cross-template PDF verification");
