@@ -137,7 +137,7 @@ test.describe("public marketing and template experience", () => {
   });
 
   test("all public routes render directly without authentication", async ({ page }) => {
-    for (const route of ["/", "/templates", "/builder", "/login"]) {
+    for (const route of ["/", "/templates", "/builder", "/login", "/beta"]) {
       const response = await page.goto(route);
       expect(response?.status(), route + " HTTP status").toBeLessThan(400);
       const headers = await response?.allHeaders();
