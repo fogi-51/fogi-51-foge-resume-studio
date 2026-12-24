@@ -52,7 +52,9 @@ export async function middleware(request: NextRequest) {
     return privateNoStore(NextResponse.redirect(login));
   }
 
-  if (user && planProtectedPath) {
+  // Preview deployments grant temporary beta access after authentication; production still requires an active plan.
+  const previewBeta = process.env.VERCEL_ENV === "preview";
+  if (user && planProtectedPath && !previewBeta) {
     const { data: selection, error: selectionError } = await supabase
       .from("user_subscriptions")
       .select("tier,current_end")
