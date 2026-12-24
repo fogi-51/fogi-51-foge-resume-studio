@@ -1496,3 +1496,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     print-color-adjust:exact;
   }
 }
+
+@media(max-width:700px) {
+  .resume-live.template-techpro .resume-section-summary,
+  .resume-live.template-techpro .resume-section-education,
+  .resume-live.template-techpro .resume-section-skills,
+  .resume-live.template-verdant .resume-section-summary,
+  .resume-live.template-verdant .resume-section-education,
+  .resume-live.template-verdant .resume-section-skills,
+  .resume-live.template-prestige .resume-section-summary,
+  .resume-live.template-prestige .resume-section-education,
+  .resume-live.template-prestige .resume-section-skills,
+  .resume-live.template-prism .resume-section-summary,
+  .resume-live.template-prism .resume-section-education,
+  .resume-live.template-prism .resume-section-skills,
+  .resume-live.template-sterling .resume-section-summary,
+  .resume-live.template-sterling .resume-section-education,
+  .resume-live.template-sterling .resume-section-skills {
+    margin:0 22px 17px;
+    padding:0 0 13px;
+  }
+}
