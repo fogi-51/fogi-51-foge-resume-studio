@@ -7,5 +7,6 @@ export async function GET() {
   return NextResponse.json({
     betaMode,
     paidCheckoutEnabled: !betaMode,
+    aiWriterEnabled: Boolean(process.env.AI_API_KEY),
   }, { headers: { "Cache-Control": "no-store" } });
 }
