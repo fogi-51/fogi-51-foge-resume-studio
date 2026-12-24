@@ -6,6 +6,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
+  // PDF rendering across the full 24-template catalogue is CPU-heavy in CI.
+  // Keep enough time for Chromium and mobile-Chromium workers to finish.
+  timeout: process.env.CI ? 120_000 : 30_000,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   use: {
     baseURL: "http://127.0.0.1:3000",
