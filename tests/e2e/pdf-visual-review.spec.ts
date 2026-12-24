@@ -28,6 +28,23 @@ test("captures print-layout review images for all six A4 resume templates", asyn
     await expect(preview.getByText(/Northstar Technologies/)).toBeVisible();
     await expect(preview.getByText(/State University/)).toBeVisible();
     await expect(preview.getByText(/Systems Architecture/)).toBeVisible();
+
+    if (templateId === "folio") {
+      const profileWidth = await preview.locator(".resume-section-summary p").evaluate(element => element.getBoundingClientRect().width);
+      expect(profileWidth, "Folio profile text should not collapse into a narrow column").toBeGreaterThan(150);
+    }
+    if (templateId === "column") {
+      const alignment = await preview.evaluate(element => {
+        const sidebarWidth = Number.parseFloat(getComputedStyle(element, "::before").width);
+        const summary = element.querySelector(".resume-section-summary p");
+        return {
+          sidebarEdge: element.getBoundingClientRect().left + sidebarWidth,
+          summaryTextLeft: summary?.getBoundingClientRect().left ?? 0,
+        };
+      });
+      expect(alignment.summaryTextLeft, "Column summary text should start outside the sidebar").toBeGreaterThanOrEqual(alignment.sidebarEdge - 1);
+    }
+
     await page.emulateMedia({ media: "print" });
     await expect(preview).toBeVisible();
     await preview.screenshot({ path: testInfo.outputPath("pdf-review-" + templateId + ".png") });
