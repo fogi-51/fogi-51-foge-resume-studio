@@ -1517,3 +1517,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     padding:0 0 13px;
   }
 }
+
+/* Desktop PDF layout corrections from the December 24 visual review. */
+@media (min-width:701px) {
+  .resume-live.template-folio section {
+    display:block;
+  }
+  .resume-live.template-folio section h3 {
+    margin:0 0 10px;
+  }
+  .resume-live.template-folio section p {
+    padding-top:0;
+  }
+  .resume-live.template-column .resume-section-summary {
+    padding-left:42%;
+  }
+}
