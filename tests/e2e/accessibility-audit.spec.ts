@@ -8,6 +8,15 @@ test.describe("automated WCAG 2.1 AA accessibility audit", () => {
     test(route + " has no WCAG 2.1 AA violations", async ({ page }, testInfo) => {
       test.skip(!["chromium", "mobile-chromium"].includes(testInfo.project.name), "Axe scan runs on desktop and mobile Chromium");
       await page.goto(route);
+      const pageReady = route === "/"
+        ? page.getByRole("heading", { name: /your work deserves a better story/i })
+        : route === "/templates"
+          ? page.getByRole("heading", { name: "Find your format." })
+          : route === "/builder"
+            ? page.getByRole("heading", { name: "Tell your story." })
+            : page.getByRole("heading", { name: "Welcome back." });
+      await expect(pageReady).toBeVisible();
+      await expect(page.locator(".loading-screen")).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])

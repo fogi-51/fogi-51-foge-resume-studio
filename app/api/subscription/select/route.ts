@@ -11,6 +11,12 @@ export async function POST() {
     return NextResponse.json({ error: "Sign in before selecting a plan." }, { status: 401 });
   }
 
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ selected: true, tier: "premium", betaAccess: true }, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+
   try {
     const admin = createAdminClient();
     const { data: active, error: lookupError } = await admin

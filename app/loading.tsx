@@ -1,6 +1,7 @@
 export default function LoadingPage() {
-  return <main className="loading-screen" role="status" aria-live="polite">
-    <span className="brand-mark">F</span>
-    <p>Preparing your workspace…</p>
+  return <main className="loading-screen">
+    <span className="brand-mark" aria-hidden="true">F</span>
+    <h1>Loading FOGE Studio</h1>
+    <p role="status" aria-live="polite">Preparing your workspace…</p>
   </main>;
 }

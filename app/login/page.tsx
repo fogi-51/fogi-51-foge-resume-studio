@@ -12,8 +12,8 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(params.get("error") === "auth_callback_failed" ? "That sign-in or password-reset link could not be verified. Request a fresh email link and try again." : "");
+  const [message, setMessage] = useState(params.get("message") === "signed_out" ? "You have been signed out successfully." : "");
+  const [error, setError] = useState(params.get("error") === "auth_callback_failed" ? "That sign-in or password-reset link could not be verified. Request a fresh email link and try again." : params.get("error") === "signout_failed" ? "Your local session was cleared, but the server could not confirm sign-out. Please sign in again if needed." : "");
 
   useEffect(() => {
     if (params.get("plan") !== "free") return;
@@ -106,12 +106,12 @@ function LoginForm() {
         {message && <p className="auth-success" role="status">{message}</p>}
         <button className="button button-primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace ↗" : mode === "reset" ? "Send reset link ↗" : "Create your account ↗"}</button>
       </form>
-      <p className="auth-privacy">Your resumes are private to your account. Secure access is enforced by Supabase Row Level Security.</p>
+      <p className="auth-privacy">Your resumes are private and secure. Only you can access your saved resumes.</p>
     </section>
     <footer className="auth-footer">© {new Date().getFullYear()} FOGE IO · Resume Studio</footer>
   </main>;
 }
 
 export default function LoginPage() {
-  return <Suspense fallback={<div className="loading-screen">Loading account…</div>}><LoginForm/></Suspense>;
+  return <Suspense fallback={<main className="loading-screen"><h1>Loading account</h1><p role="status" aria-live="polite">Preparing your sign-in options…</p></main>}><LoginForm/></Suspense>;
 }

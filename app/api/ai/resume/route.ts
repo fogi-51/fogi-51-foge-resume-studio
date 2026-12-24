@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     if (authError || !user) return NextResponse.json({ error: "Sign in to use FOGE AI Writer." }, { status: 401 });
 
     const apiKey = process.env.AI_API_KEY;
-    if (!apiKey) return NextResponse.json({ error: "FOGE AI Gateway is not fully connected yet. Add the server-side AI_API_KEY in Vercel to enable generation." }, { status: 503 });
+    if (!apiKey) return NextResponse.json({ error: "AI writing is temporarily unavailable. Please try again later." }, { status: 503 });
 
     const contentLength = Number(request.headers.get("content-length") || "0");
     if (contentLength > 24000) return NextResponse.json({ error: "Request is too large. Keep the resume and job description within the stated limits." }, { status: 413 });

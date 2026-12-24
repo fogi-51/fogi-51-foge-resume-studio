@@ -1,11 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function privateNoStore(response: NextResponse) {
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Pragma", "no-cache");
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  // Public template browsing is allowed. Workspace routes require
-  // both an authenticated account and an explicitly selected active plan.
-  const planProtectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/builder") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer");
+  // The resume builder is intentionally public: guests can create local drafts.
+  // Account workspaces require authentication and an explicitly selected active plan.
+  const planProtectedPath = pathname.startsWith("/dashboard") || pathname.startsWith("/jobs") || pathname.startsWith("/interview") || pathname.startsWith("/career") || pathname.startsWith("/cover-letters") || pathname.startsWith("/ats") || pathname.startsWith("/ai-writer");
   const authProtectedPath = planProtectedPath || pathname === "/reset-password";
   const loginPath = pathname === "/login";
   if (!authProtectedPath && !loginPath) return NextResponse.next({ request });
@@ -19,9 +25,9 @@ export async function middleware(request: NextRequest) {
       const login = request.nextUrl.clone();
       login.pathname = "/login";
       login.searchParams.set("next", pathname);
-      return NextResponse.redirect(login);
+      return privateNoStore(NextResponse.redirect(login));
     }
-    return response;
+    return privateNoStore(response);
   }
 
   const supabase = createServerClient(url, key, {
@@ -43,10 +49,12 @@ export async function middleware(request: NextRequest) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
     login.searchParams.set("next", pathname);
-    return NextResponse.redirect(login);
+    return privateNoStore(NextResponse.redirect(login));
   }
 
-  if (user && planProtectedPath) {
+  // Preview deployments grant temporary beta access after authentication; production still requires an active plan.
+  const previewBeta = process.env.VERCEL_ENV === "preview";
+  if (user && planProtectedPath && !previewBeta) {
     const { data: selection, error: selectionError } = await supabase
       .from("user_subscriptions")
       .select("tier,current_end")
@@ -62,7 +70,7 @@ export async function middleware(request: NextRequest) {
       plans.pathname = "/";
       plans.search = "?plan=required";
       plans.hash = "pricing";
-      return NextResponse.redirect(plans);
+      return privateNoStore(NextResponse.redirect(plans));
     }
   }
 
@@ -70,10 +78,10 @@ export async function middleware(request: NextRequest) {
     const dashboard = request.nextUrl.clone();
     dashboard.pathname = "/dashboard";
     dashboard.search = "";
-    return NextResponse.redirect(dashboard);
+    return privateNoStore(NextResponse.redirect(dashboard));
   }
 
-  return response;
+  return privateNoStore(response);
 }
 
 export const config = {

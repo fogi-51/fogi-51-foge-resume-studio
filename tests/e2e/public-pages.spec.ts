@@ -24,9 +24,38 @@ test.describe("public marketing and template experience", () => {
     await expect(page.locator("#primary-navigation")).toBeVisible();
   });
 
-  test("template gallery displays all six layouts and filters categories", async ({ page }) => {
+  test("beta pricing disables paid checkout and explains test-only content", async ({ page }) => {
+    await page.route("**/api/subscription/config", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ betaMode: true, paidCheckoutEnabled: false, aiWriterEnabled: false }),
+    }));
+    await page.goto("/");
+    const paidButtons = page.getByRole("button", { name: "Available after beta" });
+    await expect(paidButtons).toHaveCount(2);
+    await expect(paidButtons.first()).toBeDisabled();
+    await expect(page.getByText(/testers should use sample content only/i)).toBeVisible();
+  });
+
+  test("beta template library unlocks all designs without upgrade actions", async ({ page }) => {
+    await page.route("**/api/subscription/entitlement", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        tier: "premium", hasPlan: true, status: "beta",
+        allowedTemplateIds: ["atlas","meridian","vertex","folio","mono","column","nova","horizon","slate","swiss","elevate","techpro","editorial","verdant","clarity","monarch","prestige","canvas","global","vogue","prism","sterling","scholar","impact"],
+        totalTemplates: 24, subscriptionId: null, cancelAtCycleEnd: false, betaAccess: true,
+      }),
+    }));
     await page.goto("/templates");
-    for (const name of ["Atlas", "Meridian", "Vertex", "Folio", "Mono", "Column"]) {
+    await expect(page.getByText("Beta access: all 24 templates are unlocked.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Get Pro" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Get Premium" })).toHaveCount(0);
+  });
+
+  test("template gallery displays all 24 layouts and filters categories", async ({ page }) => {
+    await page.goto("/templates");
+    for (const name of ["Atlas", "Meridian", "Vertex", "Folio", "Mono", "Column", "Nova", "Horizon", "Slate", "Swiss", "Elevate", "TechPro", "Editorial", "Verdant", "Clarity", "Monarch", "Prestige", "Canvas", "Global", "Vogue", "Prism", "Sterling", "Scholar", "Impact"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
     await page.getByRole("button", { name: "Technical" }).click();
@@ -35,8 +64,80 @@ test.describe("public marketing and template experience", () => {
   });
 
 
+  test("Column template keeps experience in the main column and education in the sidebar", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "Desktop Column layout only");
+    await page.goto("/builder?template=column");
+    await page.getByLabel("Professional summary").fill("Builds reliable systems and improves service delivery.");
+    await page.getByLabel("Experience entry 1").fill("Senior Engineer · FOGE\n2022 — Present\nImproved reliability and reduced incident volume.");
+    await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\n2020");
+    await page.getByRole("textbox", { name: "Skills", exact: true }).fill("Systems design, automation, Linux");
+
+    const experience = page.locator(".resume-live .resume-section-experience");
+    const education = page.locator(".resume-live .resume-section-education");
+    await expect(experience).toBeVisible();
+    await expect(education).toBeVisible();
+    // Read all rectangles in one browser evaluation. Calling locator.boundingBox()
+    // one-by-one scrolls focused elements into view and makes their viewport-relative
+    // coordinates incomparable.
+    const boxes = await page.locator(".resume-live").evaluate(resume => {
+      const rect = (selector: string) => {
+        const element = resume.querySelector<HTMLElement>(selector);
+        if (!element) return null;
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      return {
+        header: rect(".live-header"),
+        summary: rect(".resume-section-summary"),
+        experience: rect(".resume-section-experience"),
+        education: rect(".resume-section-education"),
+      };
+    });
+    expect(boxes.header).not.toBeNull();
+    expect(boxes.summary).not.toBeNull();
+    expect(boxes.experience).not.toBeNull();
+    expect(boxes.education).not.toBeNull();
+    expect(boxes.summary!.y).toBeGreaterThanOrEqual(boxes.header!.y + boxes.header!.height - 1);
+    expect(boxes.experience!.y).toBeGreaterThanOrEqual(boxes.summary!.y + boxes.summary!.height - 1);
+    expect(boxes.experience!.width).toBeGreaterThan(boxes.education!.width);
+    expect(boxes.experience!.x).toBeGreaterThan(boxes.education!.x);
+  });
+
+  test("Column template stacks its sidebar and main content on mobile", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chromium", "Mobile Column layout only");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/builder?template=column");
+    await page.getByLabel("Professional summary").fill("Builds reliable systems and improves service delivery.");
+    await page.getByLabel("Experience entry 1").fill("Senior Engineer · FOGE\n2022 — Present\nImproved reliability and reduced incident volume.");
+    await page.getByLabel("Education entry 1").fill("BSc Computer Science · State University\n2020");
+    await page.getByRole("textbox", { name: "Skills", exact: true }).fill("Systems design, automation, Linux");
+
+    const resume = page.locator(".resume-live");
+    const boxes = await resume.evaluate(element => {
+      const selectors = [
+        ".resume-section-summary",
+        ".resume-section-experience",
+        ".resume-section-education",
+        ".resume-section-skills",
+        ".resume-footer-mark",
+      ];
+      return selectors.map(selector => {
+        const child = element.querySelector<HTMLElement>(selector);
+        if (!child) return null;
+        const { y, height } = child.getBoundingClientRect();
+        return { y, height };
+      });
+    });
+    for (const box of boxes) expect(box).not.toBeNull();
+    for (let index = 1; index < boxes.length; index++) {
+      expect(boxes[index]!.y).toBeGreaterThanOrEqual(boxes[index - 1]!.y + boxes[index - 1]!.height - 1);
+    }
+    const dimensions = await resume.evaluate(element => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
+  });
+
   test("all public routes render directly without authentication", async ({ page }) => {
-    for (const route of ["/", "/templates", "/builder", "/login"]) {
+    for (const route of ["/", "/templates", "/builder", "/login", "/beta"]) {
       const response = await page.goto(route);
       expect(response?.status(), route + " HTTP status").toBeLessThan(400);
       const headers = await response?.allHeaders();
@@ -156,9 +257,20 @@ test.describe("resume builder workflow", () => {
   });
 });
 
-test("all six resume templates render distinct live preview layouts and export to PDF", async ({ page }, testInfo) => {
+test("all 24 resume templates render live preview layouts and export to PDF", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes("firefox") || testInfo.project.name.includes("webkit"), "PDF generation is Chromium-only in Playwright");
-  const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column"];
+  const templateIds = ["atlas", "meridian", "vertex", "folio", "mono", "column", "nova", "horizon", "slate", "swiss", "elevate", "techpro", "editorial", "verdant", "clarity", "monarch", "prestige", "canvas", "global", "vogue", "prism", "sterling", "scholar", "impact"];
+  // This test validates every layout and PDF export, so grant the test user the
+  // full catalogue instead of depending on the default free-tier entitlement.
+  await page.route("**/api/subscription/entitlement", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      tier: "premium", hasPlan: true, status: "active",
+      allowedTemplateIds: templateIds, totalTemplates: 24,
+      subscriptionId: "playwright-template-qa", cancelAtCycleEnd: false,
+    }),
+  }));
   await page.goto("/builder?template=atlas");
   await page.getByLabel("Full name").fill("Template Quality Check");
   await page.getByLabel("Professional title").fill("Cross-template PDF verification");
