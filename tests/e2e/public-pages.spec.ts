@@ -47,18 +47,31 @@ test.describe("public marketing and template experience", () => {
     const education = page.locator(".resume-live .resume-section-education");
     await expect(experience).toBeVisible();
     await expect(education).toBeVisible();
-    const headerBox = await page.locator(".resume-live .live-header").boundingBox();
-    const summaryBox = await page.locator(".resume-live .resume-section-summary").boundingBox();
-    const experienceBox = await experience.boundingBox();
-    const educationBox = await education.boundingBox();
-    expect(headerBox).not.toBeNull();
-    expect(summaryBox).not.toBeNull();
-    expect(experienceBox).not.toBeNull();
-    expect(educationBox).not.toBeNull();
-    expect(summaryBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height - 1);
-    expect(experienceBox!.y).toBeGreaterThanOrEqual(summaryBox!.y + summaryBox!.height - 1);
-    expect(experienceBox!.width).toBeGreaterThan(educationBox!.width);
-    expect(experienceBox!.x).toBeGreaterThan(educationBox!.x);
+    // Read all rectangles in one browser evaluation. Calling locator.boundingBox()
+    // one-by-one scrolls focused elements into view and makes their viewport-relative
+    // coordinates incomparable.
+    const boxes = await page.locator(".resume-live").evaluate(resume => {
+      const rect = (selector: string) => {
+        const element = resume.querySelector<HTMLElement>(selector);
+        if (!element) return null;
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      return {
+        header: rect(".live-header"),
+        summary: rect(".resume-section-summary"),
+        experience: rect(".resume-section-experience"),
+        education: rect(".resume-section-education"),
+      };
+    });
+    expect(boxes.header).not.toBeNull();
+    expect(boxes.summary).not.toBeNull();
+    expect(boxes.experience).not.toBeNull();
+    expect(boxes.education).not.toBeNull();
+    expect(boxes.summary!.y).toBeGreaterThanOrEqual(boxes.header!.y + boxes.header!.height - 1);
+    expect(boxes.experience!.y).toBeGreaterThanOrEqual(boxes.summary!.y + boxes.summary!.height - 1);
+    expect(boxes.experience!.width).toBeGreaterThan(boxes.education!.width);
+    expect(boxes.experience!.x).toBeGreaterThan(boxes.education!.x);
   });
 
   test("Column template stacks its sidebar and main content on mobile", async ({ page }, testInfo) => {
@@ -78,7 +91,21 @@ test.describe("public marketing and template experience", () => {
       resume.locator(".resume-section-skills"),
       resume.locator(".resume-footer-mark"),
     ];
-    const boxes = await Promise.all(sections.map(section => section.boundingBox()));
+    const boxes = await resume.evaluate(element => {
+      const selectors = [
+        ".resume-section-summary",
+        ".resume-section-experience",
+        ".resume-section-education",
+        ".resume-section-skills",
+        ".resume-footer-mark",
+      ];
+      return selectors.map(selector => {
+        const child = element.querySelector<HTMLElement>(selector);
+        if (!child) return null;
+        const { y, height } = child.getBoundingClientRect();
+        return { y, height };
+      });
+    });
     for (const box of boxes) expect(box).not.toBeNull();
     for (let index = 1; index < boxes.length; index++) {
       expect(boxes[index]!.y).toBeGreaterThanOrEqual(boxes[index - 1]!.y + boxes[index - 1]!.height - 1);
