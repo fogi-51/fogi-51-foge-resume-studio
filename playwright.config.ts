@@ -11,7 +11,7 @@ export default defineConfig({
   timeout: process.env.CI ? 120_000 : 30_000,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://localhost:3000",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
@@ -23,8 +23,8 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
-    command: process.env.PLAYWRIGHT_USE_PRODUCTION === "1" ? "npm run start -- --hostname 127.0.0.1" : "npm run dev -- --hostname 127.0.0.1",
-    url: "http://127.0.0.1:3000",
+    command: process.env.PLAYWRIGHT_USE_PRODUCTION === "1" ? "npm run start -- --hostname localhost" : "npm run dev -- --hostname localhost",
+    url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
