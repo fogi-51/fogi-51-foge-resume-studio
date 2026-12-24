@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 declare global {
   interface Window {
@@ -63,6 +63,16 @@ function loadRazorpay(): Promise<boolean> {
 export default function PricingSection() {
   const [busy, setBusy] = useState<"pro" | "premium" | null>(null);
   const [message, setMessage] = useState("");
+  const [betaMode, setBetaMode] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/subscription/config", { cache: "no-store" })
+      .then(async response => response.ok ? response.json() : null)
+      .then(config => { if (active) setBetaMode(config?.betaMode === true); })
+      .catch(() => { if (active) setBetaMode(true); });
+    return () => { active = false; };
+  }, []);
 
   const selectFree = async () => {
     setMessage("");
@@ -140,7 +150,7 @@ export default function PricingSection() {
         <div className="pricing-heading">
           <div className="eyebrow">SIMPLE, TRANSPARENT PRICING</div>
           <h2>Choose the support<br />your next move needs.</h2>
-          <p>Start free. Upgrade only when you need more resume designs.</p>
+          <p>{betaMode ? "Beta testing is open. All 24 templates are unlocked in this preview; payments are disabled." : "Start free. Upgrade only when you need more resume designs."}</p>
         </div>
         <div className="pricing-grid">
           {plans.map(plan => (
@@ -154,12 +164,12 @@ export default function PricingSection() {
               {plan.id === "free" ? (
                 <button className="button pricing-button pricing-button-light" type="button" onClick={() => void selectFree()}>{plan.action} <span>↗</span></button>
               ) : (
-                <button className="button pricing-button" type="button" onClick={() => subscribe(plan.id)} disabled={busy !== null}>
-                  {busy === plan.id ? "Opening secure checkout…" : plan.action}
-                  {busy !== plan.id && <span>↗</span>}
+                <button className="button pricing-button" type="button" onClick={() => subscribe(plan.id)} disabled={busy !== null || betaMode !== false}>
+                  {busy === plan.id ? "Opening secure checkout…" : betaMode ? "Available after beta" : plan.action}
+                  {busy !== plan.id && !betaMode && <span>↗</span>}
                 </button>
               )}
-              <p className="pricing-footnote">{plan.id === "free" ? "No card required." : "Secure recurring payments. Cancel anytime."}</p>
+              <p className="pricing-footnote">{plan.id === "free" ? "No card required." : betaMode ? "Payments are disabled in this preview." : "Secure recurring payments. Cancel anytime."}</p>
             </article>
           ))}
         </div>
