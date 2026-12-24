@@ -106,7 +106,7 @@ function LoginForm() {
         {message && <p className="auth-success" role="status">{message}</p>}
         <button className="button button-primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in to workspace ↗" : mode === "reset" ? "Send reset link ↗" : "Create your account ↗"}</button>
       </form>
-      <p className="auth-privacy">Your resumes are private to your account. Secure access is enforced by Supabase Row Level Security.</p>
+      <p className="auth-privacy">Your resumes are private and secure. Only you can access your saved resumes.</p>
     </section>
     <footer className="auth-footer">© {new Date().getFullYear()} FOGE IO · Resume Studio</footer>
   </main>;
