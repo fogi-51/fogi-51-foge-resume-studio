@@ -165,11 +165,11 @@ export default function PricingSection() {
                 <button className="button pricing-button pricing-button-light" type="button" onClick={() => void selectFree()}>{plan.action} <span>↗</span></button>
               ) : (
                 <button className="button pricing-button" type="button" onClick={() => subscribe(plan.id)} disabled={busy !== null || betaMode !== false}>
-                  {busy === plan.id ? "Opening secure checkout…" : betaMode ? "Available after beta" : plan.action}
+                  {busy === plan.id ? "Opening secure checkout…" : betaMode === true ? "Available after beta" : betaMode === null ? "Checking availability…" : plan.action}
                   {busy !== plan.id && !betaMode && <span>↗</span>}
                 </button>
               )}
-              <p className="pricing-footnote">{plan.id === "free" ? "No card required." : betaMode ? "Payments are disabled in this preview." : "Secure recurring payments. Cancel anytime."}</p>
+              <p className="pricing-footnote">{plan.id === "free" ? "No card required." : betaMode === true ? "Payments are disabled in this preview." : betaMode === null ? "Checking checkout availability…" : "Secure recurring payments. Cancel anytime."}</p>
             </article>
           ))}
         </div>
