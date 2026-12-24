@@ -5,6 +5,9 @@ import { planIdForTier, razorpayConfig, type PaidTier } from "@/lib/subscription
 
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "Paid checkout is disabled during beta testing." }, { status: 403 });
+  }
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
