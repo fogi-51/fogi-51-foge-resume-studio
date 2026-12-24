@@ -69,7 +69,7 @@ export default function PricingSection() {
     let active = true;
     fetch("/api/subscription/config", { cache: "no-store" })
       .then(async response => response.ok ? response.json() : null)
-      .then(config => { if (active) setBetaMode(config?.betaMode === true); })
+      .then(config => { if (active) setBetaMode(config ? config.betaMode === true : true); })
       .catch(() => { if (active) setBetaMode(true); });
     return () => { active = false; };
   }, []);
