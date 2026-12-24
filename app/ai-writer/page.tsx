@@ -28,6 +28,7 @@ export default function AIWriterPage(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
+ const [aiWriterEnabled,setAiWriterEnabled]=useState<boolean|null>(null);
  const load=useCallback(async()=>{
   try{
    const supabase=createClient();
@@ -42,6 +43,14 @@ export default function AIWriterPage(){
   finally{setLoading(false);}
  },[]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{
+  let active=true;
+  fetch("/api/subscription/config",{cache:"no-store"})
+   .then(async response=>response.ok?response.json():null)
+   .then(config=>{if(active)setAiWriterEnabled(config?.aiWriterEnabled===true);})
+   .catch(()=>{if(active)setAiWriterEnabled(false);});
+  return()=>{active=false;};
+ },[]);
  const selectResume=(id:string)=>{setSelectedId(id);const item=resumes.find(x=>x.id===id);if(item)setSource(toText(item.data||{}));setOutput("");setError("");};
  const generate=async()=>{
   setError("");setNotice("");setOutput("");
@@ -65,7 +74,7 @@ export default function AIWriterPage(){
   <aside className="sidebar"><Link href="/" className="brand side-brand"><span className="brand-mark">F</span><span>FOGE<span className="brand-light"> STUDIO</span></span></Link><div className="side-label">WORKSPACE</div><Link className="side-link" href="/dashboard"><span>▦</span> Overview</Link><Link className="side-link" href="/templates"><span>▤</span> Resume templates</Link><Link className="side-link" href="/builder"><span>✎</span> Resume builder</Link><div className="side-label side-gap">CAREER TOOLS</div><Link className="side-link" href="/jobs"><span>⌕</span> Job tracker</Link><Link className="side-link" href="/interview"><span>✳</span> Interview prep</Link><Link className="side-link" href="/career"><span>◎</span> Career goals</Link><Link className="side-link" href="/cover-letters"><span>▤</span> Cover letters</Link><Link className="side-link" href="/ats"><span>⌁</span> ATS analyzer</Link><Link className="side-link active" href="/ai-writer"><span>✧</span> AI writer</Link><div className="sidebar-bottom"><div className="help-card"><b>Keep it honest. Make it sharper.</b><p>Improve the wording without inventing experience.</p><Link href="/ats">Check job alignment ↗</Link></div><div className="profile-mini"><span>F</span><div><b>FOGE Workspace</b><small>Personal workspace</small></div></div></div></aside>
   <main className="dashboard-main"><header className="dash-top"><div className="breadcrumb">Workspace <span>/</span> AI resume writer</div><Link className="text-link" href="/dashboard">Back to overview →</Link></header>
    <section className="dash-content ai-writer-content"><div className="welcome-row"><div><div className="eyebrow">FOGE AI WRITING ASSISTANT</div><h1>Sharper writing. Your real experience.</h1><p>Rewrite and tailor resume content while keeping your facts intact.</p></div></div>
-    <div className="ai-truth-note">FOGE AI uses your connected FreeLLMAPI gateway. It must have the FreeLLMAPI unified key from its Keys page configured as the server-only AI_API_KEY in Vercel. Never paste that key into this page or share it in chat. Each account has a 20-request daily limit.</div>
+    <div className="ai-truth-note">{aiWriterEnabled === false ? "AI writing is temporarily unavailable while we finish setup. You can still build, edit and export resumes." : aiWriterEnabled === null ? "Checking AI writing availability…" : "Each account has a 20-request daily limit. Review generated content carefully before using it."}</div>
     <div className="ai-writer-grid">
      <section className="jobs-form-card"><div className="jobs-form-heading"><div><div className="eyebrow">WRITING TASK</div><h2>Choose what to improve</h2></div></div>
       <div className="ai-task-list">{tasks.map(item=><button key={item.value} className={task===item.value?"selected":""} onClick={()=>{setTask(item.value);setOutput("");}}><b>{item.label}</b><span>{item.description}</span></button>)}</div>
@@ -74,12 +83,12 @@ export default function AIWriterPage(){
       <label className="ai-field-label">Source resume content<textarea rows={13} value={source} onChange={e=>setSource(e.target.value)} placeholder="Load a saved resume or paste the content you want to improve…"/></label>
       {task==="cover_letter"&&<label className="ai-field-label">Target job description<textarea rows={9} value={jobDescription} onChange={e=>setJobDescription(e.target.value)} placeholder="Paste the job description to tailor the cover letter…"/></label>}
       <div className="ai-task-description">{activeTask.description}</div>
-      <button className="button button-primary jobs-save" onClick={()=>void generate()} disabled={busy||loading||source.trim().length<30}>{busy?"Generating…":"Generate with FOGE AI ↗"}</button>
+      <button className="button button-primary jobs-save" onClick={()=>void generate()} disabled={busy||loading||source.trim().length<30||aiWriterEnabled!==true}>{busy?"Generating…":"Generate with FOGE AI ↗"}</button>
       {error&&<p className="jobs-message error" role="alert">{error}</p>}
      </section>
      <section className="jobs-list-panel ai-output-panel"><div className="dash-section-head"><div><h2>Generated content</h2><p>{model?"Routed model: "+model:"Your result will appear here."}</p></div>{output&&<button className="text-link" onClick={()=>void copy()}>Copy text</button>}</div>
       {notice&&<p className="jobs-message success" role="status">{notice}</p>}
-      {output?<div className="ai-output"><pre>{output}</pre><p>Review every detail before using it. The assistant is instructed not to invent achievements, qualifications or metrics.</p></div>:<div className="empty-state jobs-empty"><div className="empty-icon">✧</div><h3>Ready when your gateway is connected.</h3><p>Generated content will appear here. You can then copy it into your resume or cover letter.</p></div>}
+      {output?<div className="ai-output"><pre>{output}</pre><p>Review every detail before using it. The assistant is instructed not to invent achievements, qualifications or metrics.</p></div>:<div className="empty-state jobs-empty"><div className="empty-icon">✧</div><h3>Your improved content will appear here.</h3><p>Review every suggestion before adding it to your resume or cover letter.</p></div>}
      </section>
     </div>
    </section>
